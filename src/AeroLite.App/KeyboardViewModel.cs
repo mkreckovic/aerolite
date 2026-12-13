@@ -17,6 +17,18 @@ public sealed record KeyboardEffectOption(string Name, KeyboardEffectType Type, 
 /// <param name="Value">Index in the keyboard's own palette.</param>
 public sealed record KeyboardColorOption(string Name, int Value, Brush Brush);
 
+/// <summary>A brightness offered in the tray menu.</summary>
+public sealed class BrightnessLevel(int value) : ObservableObject
+{
+    private bool _isCurrent;
+
+    public int Value => value;
+
+    public string Name => value == 0 ? "Off" : $"{value * 100 / KeyboardRgb.MaxBrightness} %";
+
+    public bool IsCurrent { get => _isCurrent; set => SetProperty(ref _isCurrent, value); }
+}
+
 public sealed class KeyboardViewModel : ObservableObject, IDisposable
 {
     private const int DefaultSpeed = KeyboardLighting.DefaultSpeed;
@@ -107,8 +119,15 @@ public sealed class KeyboardViewModel : ObservableObject, IDisposable
         PreviewKeys = KeyboardLayout.Keys.Select(key => new KeyViewModel(key)).ToArray();
         RefreshPreview();
         NotifyThemeState();
+        MarkBrightnessLevel();
 
-        ApplyThemeCommand = new RelayCommand(_ => _ = ApplyThemeAsync(_selectedTile.Theme));
+        ApplyThemeCommand = new RelayCommand(
+            parameter => _ = ApplyThemeAsync((parameter as ThemeTile ?? _selectedTile).Theme));
+        SetBrightnessCommand = new RelayCommand(parameter =>
+        {
+            if (parameter is BrightnessLevel level)
+                Brightness = level.Value;
+        });
     }
 
     /// <summary>The gallery is open. The other choice is <see cref="ShowsEffects"/>.</summary>
@@ -161,7 +180,13 @@ public sealed class KeyboardViewModel : ObservableObject, IDisposable
     /// <summary>The keys coloured as in <see cref="SelectedTile"/>.</summary>
     public IReadOnlyList<KeyViewModel> PreviewKeys { get; }
 
+    /// <summary>Sends the theme given as the parameter, or the selected one, to the keyboard.</summary>
     public ICommand ApplyThemeCommand { get; }
+
+    public ICommand SetBrightnessCommand { get; }
+
+    public IReadOnlyList<BrightnessLevel> BrightnessLevels { get; } =
+        [new(0), new(10), new(20), new(30), new(40), new(50)];
 
     public IReadOnlyList<KeyboardColorOption> Colors => ColorOptions;
 
@@ -261,6 +286,7 @@ public sealed class KeyboardViewModel : ObservableObject, IDisposable
             if (!SetProperty(ref _brightness, value))
                 return;
 
+            MarkBrightnessLevel();
             OnPropertyChanged(nameof(BrightnessText));
             if (_loading)
                 return;
@@ -467,6 +493,12 @@ public sealed class KeyboardViewModel : ObservableObject, IDisposable
         {
             _gate.Release();
         }
+    }
+
+    private void MarkBrightnessLevel()
+    {
+        foreach (BrightnessLevel level in BrightnessLevels)
+            level.IsCurrent = level.Value == _brightness;
     }
 
     private void SetShowsThemes(bool value)

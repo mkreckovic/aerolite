@@ -150,6 +150,33 @@
                             Header="Max"
                             IsChecked="{Binding IsMaxFans, Mode=OneWay}" />
                         <Separator />
+                        <MenuItem
+                            Header="Keyboard theme"
+                            IsEnabled="{Binding Keyboard.IsAvailable}"
+                            ItemsSource="{Binding Keyboard.Tiles}">
+                            <MenuItem.ItemContainerStyle>
+                                <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="MenuItem">
+                                    <Setter Property="Command" Value="{Binding DataContext.Keyboard.ApplyThemeCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                    <Setter Property="CommandParameter" Value="{Binding}" />
+                                    <Setter Property="Header" Value="{Binding Theme.Name}" />
+                                    <Setter Property="IsChecked" Value="{Binding IsOnKeyboard, Mode=OneWay}" />
+                                </Style>
+                            </MenuItem.ItemContainerStyle>
+                        </MenuItem>
+                        <MenuItem
+                            Header="Keyboard brightness"
+                            IsEnabled="{Binding Keyboard.IsAvailable}"
+                            ItemsSource="{Binding Keyboard.BrightnessLevels}">
+                            <MenuItem.ItemContainerStyle>
+                                <Style BasedOn="{StaticResource {x:Type MenuItem}}" TargetType="MenuItem">
+                                    <Setter Property="Command" Value="{Binding DataContext.Keyboard.SetBrightnessCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                    <Setter Property="CommandParameter" Value="{Binding}" />
+                                    <Setter Property="Header" Value="{Binding Name}" />
+                                    <Setter Property="IsChecked" Value="{Binding IsCurrent, Mode=OneWay}" />
+                                </Style>
+                            </MenuItem.ItemContainerStyle>
+                        </MenuItem>
+                        <Separator />
                         <MenuItem Command="{Binding ShowWindowCommand}" Header="Open AeroLite" />
                         <MenuItem Command="{Binding ExitCommand}" Header="Exit" />
                     </ContextMenu>

@@ -23,7 +23,7 @@ AeroLite does the parts of Control Center that matter day to day: fans, battery,
 - **Keyboard lighting:** effects, brightness and speed, a gallery of 14 built-in colour themes (code editors, games, moods), and a per-key editor for your own. Colours are converted so that the keys look like the colour picked on screen.
 - **Display:** the screen's colour profile (the factory Pantone profile, sRGB, 5800 to 6800 K) and its brightness.
 - **Fn keys** that need software without Control Center: screen brightness, Wi-Fi, lock, the fan key and the touchpad note. Each shows a small on-screen note styled like Windows' own.
-- **Tray icon:** the temperatures in its tooltip, and a menu for the fan profiles.
+- **Tray icon:** the temperatures in its tooltip, and a menu for the fan profiles, the keyboard theme and the keyboard brightness.
 - **Gigabyte software switches:** Control Center, the Fusion keyboard lighting program and the hotkey program can each be kept closed while AeroLite runs. Nothing is uninstalled or disabled permanently.
 
 ## Supported hardware
