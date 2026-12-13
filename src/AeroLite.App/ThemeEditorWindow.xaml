@@ -35,15 +35,29 @@
                             Height="38"
                             Margin="0,0,6,0"
                             Background="Transparent">
-                            <Ellipse
+                            <!--  Two Ellipse elements are rounded to whole pixels on their own and end up off-centre.  -->
+                            <Path
                                 x:Name="Ring"
                                 Stroke="{DynamicResource TextFillColorPrimaryBrush}"
-                                StrokeThickness="0" />
-                            <Ellipse
-                                Margin="5"
+                                StrokeThickness="0">
+                                <Path.Data>
+                                    <EllipseGeometry
+                                        Center="19,19"
+                                        RadiusX="17.75"
+                                        RadiusY="17.75" />
+                                </Path.Data>
+                            </Path>
+                            <Path
                                 Fill="{TemplateBinding Background}"
                                 Stroke="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
-                                StrokeThickness="1" />
+                                StrokeThickness="1">
+                                <Path.Data>
+                                    <EllipseGeometry
+                                        Center="19,19"
+                                        RadiusX="13.5"
+                                        RadiusY="13.5" />
+                                </Path.Data>
+                            </Path>
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
                         <ControlTemplate.Triggers>
