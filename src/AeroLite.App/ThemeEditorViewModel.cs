@@ -129,6 +129,9 @@ public enum UnsavedChoice
 /// </summary>
 public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
 {
+    /// <summary>In percent. The keys show next to nothing of darker colours.</summary>
+    public const double MinBrightness = 25;
+
     private readonly KeyboardViewModel _keyboard;
     private KeyboardTheme? _theme;
     private bool _hasChanges;
@@ -137,6 +140,7 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
     private bool _loading;
     private double _hue;
     private double _vividness = 100;
+    private double _brightness = 100;
     private string _status = string.Empty;
     private string _themeName = string.Empty;
 
@@ -296,6 +300,7 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
                 return;
 
             OnPropertyChanged(nameof(VividnessBrush));
+            OnPropertyChanged(nameof(BrightnessBrush));
             if (!_loading)
                 ApplySliders();
         }
@@ -316,7 +321,33 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
         get => _vividness;
         set
         {
-            if (SetProperty(ref _vividness, value) && !_loading)
+            if (!SetProperty(ref _vividness, value))
+                return;
+
+            OnPropertyChanged(nameof(BrightnessBrush));
+            if (!_loading)
+                ApplySliders();
+        }
+    }
+
+    /// <summary>From the darkest to the full brightness of the current hue and vividness.</summary>
+    public Brush BrightnessBrush
+    {
+        get
+        {
+            Rgb dark = KeyboardColor.FromHsv(_hue, _vividness / 100, MinBrightness / 100);
+            Rgb full = KeyboardColor.FromHsv(_hue, _vividness / 100, 1);
+            return new LinearGradientBrush(
+                Color.FromRgb(dark.R, dark.G, dark.B), Color.FromRgb(full.R, full.G, full.B), 0);
+        }
+    }
+
+    public double Brightness
+    {
+        get => _brightness;
+        set
+        {
+            if (SetProperty(ref _brightness, value) && !_loading)
                 ApplySliders();
         }
     }
@@ -623,10 +654,11 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
         if (swatch is null)
             return;
 
-        (double hue, double saturation, _) = KeyboardColor.ToHsv(ToRgb(swatch.Color));
+        (double hue, double saturation, double value) = KeyboardColor.ToHsv(ToRgb(swatch.Color));
         _loading = true;
         Hue = hue;
         Vividness = saturation * 100;
+        Brightness = value * 100;
         _loading = false;
     }
 
@@ -635,7 +667,7 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
         if (_selectedSwatch is null)
             return;
 
-        Rgb rgb = KeyboardColor.FromHsv(_hue, _vividness / 100, 1);
+        Rgb rgb = KeyboardColor.FromHsv(_hue, _vividness / 100, _brightness / 100);
         _selectedSwatch.Color = Color.FromRgb(rgb.R, rgb.G, rgb.B);
         UpdateHasChanges();
     }

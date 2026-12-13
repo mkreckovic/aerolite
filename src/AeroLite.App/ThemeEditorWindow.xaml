@@ -390,6 +390,17 @@
                             Minimum="0"
                             Style="{StaticResource ColourSlider}"
                             Value="{Binding Vividness}" />
+
+                        <TextBlock
+                            Margin="2,12,0,4"
+                            Style="{StaticResource Secondary}"
+                            Text="Brightness" />
+                        <Slider
+                            Background="{Binding BrightnessBrush}"
+                            Maximum="100"
+                            Minimum="{x:Static local:ThemeEditorViewModel.MinBrightness}"
+                            Style="{StaticResource ColourSlider}"
+                            Value="{Binding Brightness}" />
                     </StackPanel>
                 </Border>
             </Popup>
