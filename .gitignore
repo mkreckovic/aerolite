@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+
+# Build output of installer\build.ps1
+installer/publish/
+installer/output/
+
+# Local backups from the laptop, including Gigabyte's acpimof.dll, which may not be redistributed.
+backup/

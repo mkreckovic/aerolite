@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AeroLite.App/AeroLite.App.csproj" />
+    <Project Path="src/AeroLite.Cli/AeroLite.Cli.csproj" />
+    <Project Path="src/AeroLite.Core/AeroLite.Core.csproj" />
+  </Folder>
+</Solution>

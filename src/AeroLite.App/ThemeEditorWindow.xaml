@@ -1,0 +1,432 @@
+<ui:FluentWindow
+    x:Class="AeroLite.App.ThemeEditorWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:AeroLite.App"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="Keyboard themes"
+    Width="960"
+    Height="592"
+    ExtendsContentIntoTitleBar="True"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    Icon="/Assets/aerolite.ico"
+    ResizeMode="CanMinimize"
+    WindowBackdropType="Mica"
+    WindowCornerPreference="Round"
+    WindowStartupLocation="CenterScreen">
+    <ui:FluentWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <SolidColorBrush x:Key="UnlitKeyBrush" Color="#33808080" />
+
+
+        <Style x:Key="Secondary" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="SwatchButton" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid
+                            Width="38"
+                            Height="38"
+                            Margin="0,0,6,0"
+                            Background="Transparent">
+                            <Ellipse
+                                x:Name="Ring"
+                                Stroke="{DynamicResource TextFillColorPrimaryBrush}"
+                                StrokeThickness="0" />
+                            <Ellipse
+                                Margin="5"
+                                Fill="{TemplateBinding Background}"
+                                Stroke="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                                StrokeThickness="1" />
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Ring" Property="StrokeThickness" Value="2.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SliderSide" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="IsTabStop" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="Transparent" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!--  The slider's background is its track. The track is inset by half the thumb so the thumb's centre reaches both ends.  -->
+        <Style x:Key="ColourSlider" TargetType="Slider">
+            <Setter Property="Height" Value="22" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="IsMoveToPointEnabled" Value="True" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid x:Name="Root" Background="Transparent">
+                            <Border
+                                Height="10"
+                                Margin="10,0"
+                                VerticalAlignment="Center"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="5" />
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Style="{StaticResource SliderSide}" />
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Style="{StaticResource SliderSide}" />
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="20" Height="20">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Ellipse
+                                                    Fill="White"
+                                                    Stroke="#FF4A4A4F"
+                                                    StrokeThickness="2.5" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Root" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </ui:FluentWindow.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Title="Keyboard themes" ShowMaximize="False">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="{StaticResource AppIconImage}" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <StackPanel Grid.Row="1" Margin="24,4,24,20">
+            <!--  Theme  -->
+            <DockPanel>
+                <StackPanel
+                    VerticalAlignment="Center"
+                    DockPanel.Dock="Right"
+                    Orientation="Horizontal">
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding ShowsOnKeyboardNote, Converter={StaticResource BoolToVisibility}}">
+                        <ui:SymbolIcon
+                            FontSize="18"
+                            Foreground="{DynamicResource SystemFillColorSuccessBrush}"
+                            Symbol="CheckmarkCircle20" />
+                        <TextBlock
+                            Margin="6,0,0,0"
+                            Style="{StaticResource Secondary}"
+                            Text="On the keyboard" />
+                    </StackPanel>
+                    <ui:Button
+                        Appearance="Primary"
+                        Command="{Binding UseOnKeyboardCommand}"
+                        Content="Use on keyboard"
+                        Visibility="{Binding CanUseOnKeyboard, Converter={StaticResource BoolToVisibility}}" />
+                    <ui:Button
+                        Command="{Binding DiscardCommand}"
+                        Content="Discard"
+                        Visibility="{Binding HasChanges, Converter={StaticResource BoolToVisibility}}" />
+                    <ui:Button
+                        Margin="8,0,0,0"
+                        Appearance="Primary"
+                        Command="{Binding SaveCommand}"
+                        Content="{Binding SaveLabel}"
+                        Visibility="{Binding HasChanges, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <ComboBox
+                        Width="180"
+                        DisplayMemberPath="Name"
+                        ItemsSource="{Binding Themes}"
+                        SelectedItem="{Binding SelectedTheme}" />
+                    <TextBlock
+                        Margin="16,0,8,0"
+                        Style="{StaticResource Secondary}"
+                        Text="Name" />
+                    <ui:TextBox
+                        Width="150"
+                        LostFocus="ThemeName_LostFocus"
+                        PlaceholderText="Theme name"
+                        Text="{Binding ThemeName, UpdateSourceTrigger=PropertyChanged}" />
+                    <ui:Button
+                        Margin="16,0,0,0"
+                        Command="{Binding NewThemeCommand}"
+                        Content="New" />
+                    <ui:Button
+                        Margin="8,0,0,0"
+                        Command="{Binding DuplicateThemeCommand}"
+                        Content="Duplicate" />
+                    <ui:Button
+                        Margin="8,0,0,0"
+                        Command="{Binding DeleteThemeCommand}"
+                        Content="Delete" />
+                </StackPanel>
+            </DockPanel>
+
+            <!--  Palette  -->
+            <ui:Card Margin="0,16,0,0">
+                <DockPanel>
+                    <ui:Button
+                        VerticalAlignment="Center"
+                        Click="EditColour_Click"
+                        Content="Change colour"
+                        DockPanel.Dock="Right"
+                        Icon="{ui:SymbolIcon Edit20}"
+                        IsEnabled="{Binding HasSelectedSwatch}" />
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock
+                            Width="110"
+                            VerticalAlignment="Center"
+                            FontWeight="SemiBold"
+                            Text="Theme colours" />
+                        <ItemsControl x:Name="PaletteItems" ItemsSource="{Binding Palette}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <RadioButton
+                                        Background="{Binding Brush}"
+                                        Click="Swatch_Click"
+                                        GroupName="Swatches"
+                                        IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                        Style="{StaticResource SwatchButton}"
+                                        ToolTip="Paint with this colour. Click again to change it." />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button
+                            Click="AddColour_Click"
+                            Cursor="Hand"
+                            ToolTip="Add a colour">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Grid
+                                        Width="38"
+                                        Height="38"
+                                        Margin="0,0,6,0"
+                                        Background="Transparent">
+                                        <Ellipse
+                                            Margin="5"
+                                            Stroke="{DynamicResource TextFillColorSecondaryBrush}"
+                                            StrokeDashArray="3 2"
+                                            StrokeThickness="1.5" />
+                                        <ui:SymbolIcon
+                                            FontSize="14"
+                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                            Symbol="Add16" />
+                                    </Grid>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <Border
+                            Width="1"
+                            Height="24"
+                            Margin="4,0,10,0"
+                            Background="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                            Opacity="0.5" />
+                        <RadioButton
+                            Background="{StaticResource UnlitKeyBrush}"
+                            GroupName="Swatches"
+                            IsChecked="{Binding EraserSelected}"
+                            Style="{StaticResource SwatchButton}"
+                            ToolTip="Unlit: paints keys dark">
+                            <ui:SymbolIcon FontSize="14" Symbol="Dismiss16" />
+                        </RadioButton>
+                    </StackPanel>
+                </DockPanel>
+            </ui:Card>
+
+            <Popup
+                x:Name="ColourPopup"
+                AllowsTransparency="True"
+                HorizontalOffset="-22"
+                Placement="Bottom"
+                PopupAnimation="Fade"
+                StaysOpen="True">
+                <Border
+                    Margin="14,4,14,18"
+                    Padding="16"
+                    Background="{DynamicResource ApplicationBackgroundBrush}"
+                    BorderBrush="{DynamicResource SurfaceStrokeColorFlyoutBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    TextElement.Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                    <Border.Effect>
+                        <DropShadowEffect
+                            BlurRadius="16"
+                            Direction="270"
+                            Opacity="0.28"
+                            ShadowDepth="4" />
+                    </Border.Effect>
+                    <StackPanel Width="292">
+                        <DockPanel>
+                            <Ellipse
+                                Width="34"
+                                Height="34"
+                                Margin="0,0,12,0"
+                                Fill="{Binding SelectedSwatch.Brush}"
+                                Stroke="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                                StrokeThickness="1" />
+                            <ui:Button
+                                VerticalAlignment="Center"
+                                Click="RemoveColour_Click"
+                                Content="Remove"
+                                DockPanel.Dock="Right"
+                                Icon="{ui:SymbolIcon Delete20}"
+                                ToolTip="Removes this colour from the theme; its keys become unlit" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FontWeight="SemiBold"
+                                Text="Change colour" />
+                        </DockPanel>
+
+                        <ItemsControl Margin="0,14,0,0" ItemsSource="{Binding QuickColors}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="1" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button
+                                        Height="26"
+                                        Margin="2,0"
+                                        HorizontalAlignment="Stretch"
+                                        Background="{Binding Brush}"
+                                        Command="{Binding DataContext.SetColorCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}"
+                                        Cursor="Hand"
+                                        ToolTip="{Binding Name}">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border
+                                                    Background="{TemplateBinding Background}"
+                                                    BorderBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="5" />
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock
+                            Margin="2,14,0,4"
+                            Style="{StaticResource Secondary}"
+                            Text="Hue" />
+                        <Slider
+                            Maximum="359"
+                            Minimum="0"
+                            Style="{StaticResource ColourSlider}"
+                            Value="{Binding Hue}">
+                            <Slider.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Offset="0" Color="#FF0000" />
+                                    <GradientStop Offset="0.167" Color="#FFFF00" />
+                                    <GradientStop Offset="0.333" Color="#00FF00" />
+                                    <GradientStop Offset="0.5" Color="#00FFFF" />
+                                    <GradientStop Offset="0.667" Color="#0000FF" />
+                                    <GradientStop Offset="0.833" Color="#FF00FF" />
+                                    <GradientStop Offset="1" Color="#FF0000" />
+                                </LinearGradientBrush>
+                            </Slider.Background>
+                        </Slider>
+
+                        <TextBlock
+                            Margin="2,12,0,4"
+                            Style="{StaticResource Secondary}"
+                            Text="Vividness" />
+                        <Slider
+                            Background="{Binding VividnessBrush}"
+                            Maximum="100"
+                            Minimum="0"
+                            Style="{StaticResource ColourSlider}"
+                            Value="{Binding Vividness}" />
+                    </StackPanel>
+                </Border>
+            </Popup>
+            <!--  Groups  -->
+            <DockPanel Margin="0,14,0,0">
+                <TextBlock
+                    Width="52"
+                    Margin="0,6,0,0"
+                    VerticalAlignment="Top"
+                    DockPanel.Dock="Left"
+                    FontWeight="SemiBold"
+                    Text="Paint" />
+                <ItemsControl ItemsSource="{Binding Groups}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ui:Button
+                                Margin="0,0,5,6"
+                                Padding="8,4"
+                                Command="{Binding DataContext.PaintGroupCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}"
+                                Content="{Binding Name}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
+
+            <local:KeyboardPictureView
+                Margin="0,8,0,0"
+                KeyDraggedOver="Picture_KeyDraggedOver"
+                KeyPressed="Picture_KeyPressed"
+                Keys="{Binding Keys}" />
+            <DockPanel Margin="0,10,0,0">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding StateText}">
+                    <TextBlock.Style>
+                        <Style BasedOn="{StaticResource Secondary}" TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasChanges}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Style="{StaticResource Secondary}" Text="Pick a colour, then click or drag across keys to paint. Alt+click a key picks up its colour." />
+            </DockPanel>
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>

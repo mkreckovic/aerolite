@@ -1,0 +1,633 @@
+<ui:FluentWindow
+    x:Class="AeroLite.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:AeroLite.App"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="AeroLite"
+    Width="548"
+    Height="656"
+    ExtendsContentIntoTitleBar="True"
+    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+    Icon="/Assets/aerolite.ico"
+    ResizeMode="CanMinimize"
+    WindowBackdropType="Mica"
+    WindowCornerPreference="Round"
+    WindowStartupLocation="CenterScreen">
+    <ui:FluentWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style x:Key="SensorTile" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12,10" />
+        </Style>
+        <Style x:Key="SensorValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="26" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style
+            x:Key="TemperatureValue"
+            BasedOn="{StaticResource SensorValue}"
+            TargetType="TextBlock">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="{x:Static local:HeatLevel.Warm}">
+                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="{x:Static local:HeatLevel.Hot}">
+                    <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Secondary" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="SectionIcon" TargetType="ui:SymbolIcon">
+            <Setter Property="FontSize" Value="22" />
+            <Setter Property="Margin" Value="0,0,14,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="Page" TargetType="StackPanel">
+            <Setter Property="Margin" Value="0,12,0,16" />
+        </Style>
+    </ui:FluentWindow.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Title="AeroLite" ShowMaximize="False">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="{StaticResource AppIconImage}" />
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <ui:InfoBar
+            Title="{Binding StatusTitle}"
+            Grid.Row="1"
+            Margin="16,0,16,8"
+            IsClosable="True"
+            IsOpen="{Binding IsStatusOpen, Mode=TwoWay}"
+            Message="{Binding StatusMessage}"
+            Severity="Warning" />
+
+        <TabControl Grid.Row="2" Margin="16,0,16,0">
+            <TabItem AutomationProperties.Name="Overview">
+                <TabItem.Header>
+                    <StackPanel Margin="3,4" Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Margin="0,0,6,0"
+                            FontSize="18"
+                            Symbol="Gauge24" />
+                        <TextBlock VerticalAlignment="Center" Text="Overview" />
+                    </StackPanel>
+                </TabItem.Header>
+                <ScrollViewer
+                    Margin="0,0,-14,0"
+                    Padding="0,0,14,0"
+                    VerticalScrollBarVisibility="Auto">
+                    <StackPanel Style="{StaticResource Page}">
+                        <UniformGrid Columns="4">
+                            <Border Margin="0,0,4,0" Style="{StaticResource SensorTile}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Secondary}" Text="CPU" />
+                                    <TextBlock
+                                        Style="{StaticResource TemperatureValue}"
+                                        Tag="{Binding CpuHeat}"
+                                        Text="{Binding CpuTemperature}" />
+                                    <TextBlock Style="{StaticResource Secondary}" Text="°C" />
+                                </StackPanel>
+                            </Border>
+                            <Border Margin="4,0" Style="{StaticResource SensorTile}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Secondary}" Text="GPU" />
+                                    <TextBlock
+                                        Style="{StaticResource TemperatureValue}"
+                                        Tag="{Binding GpuHeat}"
+                                        Text="{Binding GpuTemperature}" />
+                                    <TextBlock Style="{StaticResource Secondary}" Text="°C" />
+                                </StackPanel>
+                            </Border>
+                            <Border Margin="4,0" Style="{StaticResource SensorTile}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Secondary}" Text="Fan 1" />
+                                    <TextBlock Style="{StaticResource SensorValue}" Text="{Binding Fan1Rpm}" />
+                                    <TextBlock Style="{StaticResource Secondary}" Text="RPM" />
+                                </StackPanel>
+                            </Border>
+                            <Border Margin="4,0,0,0" Style="{StaticResource SensorTile}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Secondary}" Text="Fan 2" />
+                                    <TextBlock Style="{StaticResource SensorValue}" Text="{Binding Fan2Rpm}" />
+                                    <TextBlock Style="{StaticResource Secondary}" Text="RPM" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <ui:Card Margin="0,8,0,0">
+                            <StackPanel>
+                                <DockPanel>
+                                    <ui:SymbolIcon Style="{StaticResource SectionIcon}" Symbol="WeatherSnowflake24" />
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource SectionTitle}" Text="Fan profile" />
+                                        <TextBlock Style="{StaticResource Secondary}" Text="{Binding FanProfileHint}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <UniformGrid Margin="0,12,0,0" Columns="4">
+                                    <RadioButton
+                                        Margin="0,0,4,0"
+                                        HorizontalAlignment="Stretch"
+                                        Content="Quiet"
+                                        GroupName="FanProfile"
+                                        IsChecked="{Binding IsQuiet}"
+                                        Style="{DynamicResource {x:Type ToggleButton}}" />
+                                    <RadioButton
+                                        Margin="4,0"
+                                        HorizontalAlignment="Stretch"
+                                        Content="Normal"
+                                        GroupName="FanProfile"
+                                        IsChecked="{Binding IsNormal}"
+                                        Style="{DynamicResource {x:Type ToggleButton}}" />
+                                    <RadioButton
+                                        Margin="4,0"
+                                        HorizontalAlignment="Stretch"
+                                        Content="Gaming"
+                                        GroupName="FanProfile"
+                                        IsChecked="{Binding IsGaming}"
+                                        Style="{DynamicResource {x:Type ToggleButton}}" />
+                                    <RadioButton
+                                        Margin="4,0,0,0"
+                                        HorizontalAlignment="Stretch"
+                                        Content="Max"
+                                        GroupName="FanProfile"
+                                        IsChecked="{Binding IsMaxFans}"
+                                        Style="{DynamicResource {x:Type ToggleButton}}"
+                                        ToolTip="Both fans at full speed until you choose a profile. Also on Fn+Esc." />
+                                </UniformGrid>
+                                <local:FanChartView
+                                    Height="124"
+                                    Margin="0,12,0,0"
+                                    AccentBrush="{DynamicResource SliderThumbBackground}"
+                                    GridBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                                    LineBrush="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                                    SelectedProfile="{Binding SelectedFanProfile}"
+                                    Temperature="{Binding HottestTemperature}"
+                                    TextBrush="{DynamicResource TextFillColorSecondaryBrush}" />
+                                <TextBlock
+                                    Margin="0,2,0,0"
+                                    HorizontalAlignment="Center"
+                                    Style="{StaticResource Secondary}"
+                                    Text="{Binding FanChartSummary}" />
+                            </StackPanel>
+                        </ui:Card>
+
+                        <ui:Card Margin="0,8,0,0">
+                            <DockPanel>
+                                <ui:SymbolIcon Style="{StaticResource SectionIcon}" Symbol="BatteryCharge24" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="Battery" />
+                                    <TextBlock Style="{StaticResource Secondary}" Text="{Binding BatterySummary}" />
+                                    <TextBlock Style="{StaticResource Secondary}" Text="{Binding ChargeLimitSummary}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </ui:Card>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem AutomationProperties.Name="Power">
+                <TabItem.Header>
+                    <StackPanel Margin="3,4" Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Margin="0,0,6,0"
+                            FontSize="18"
+                            Symbol="Flash24" />
+                        <TextBlock VerticalAlignment="Center" Text="Power" />
+                    </StackPanel>
+                </TabItem.Header>
+                <ScrollViewer
+                    Margin="0,0,-14,0"
+                    Padding="0,0,14,0"
+                    VerticalScrollBarVisibility="Auto">
+                    <StackPanel Style="{StaticResource Page}">
+                        <ui:Card>
+                            <StackPanel>
+                                <DockPanel>
+                                    <ui:SymbolIcon Style="{StaticResource SectionIcon}" Symbol="BatteryCharge24" />
+                                    <ui:ToggleSwitch
+                                        VerticalAlignment="Center"
+                                        DockPanel.Dock="Right"
+                                        IsChecked="{Binding ChargeLimitEnabled}" />
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource SectionTitle}" Text="Charge limit" />
+                                        <TextBlock Style="{StaticResource Secondary}" Text="{Binding BatterySummary}" />
+                                        <TextBlock Style="{StaticResource Secondary}" Text="{Binding BatteryHealth}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Margin="0,12,0,0" IsEnabled="{Binding ChargeLimitEnabled}">
+                                    <TextBlock
+                                        Width="52"
+                                        VerticalAlignment="Center"
+                                        DockPanel.Dock="Right"
+                                        FontWeight="SemiBold"
+                                        Text="{Binding ChargeStop, StringFormat={}{0} %}"
+                                        TextAlignment="Right" />
+                                    <StackPanel
+                                        Margin="12,0,0,0"
+                                        VerticalAlignment="Center"
+                                        DockPanel.Dock="Right"
+                                        Orientation="Horizontal">
+                                        <ui:Button
+                                            Padding="8,3"
+                                            Command="{Binding SetChargeStopCommand}"
+                                            CommandParameter="60"
+                                            Content="60" />
+                                        <ui:Button
+                                            Margin="4,0,0,0"
+                                            Padding="8,3"
+                                            Command="{Binding SetChargeStopCommand}"
+                                            CommandParameter="80"
+                                            Content="80" />
+                                        <ui:Button
+                                            Margin="4,0,0,0"
+                                            Padding="8,3"
+                                            Command="{Binding SetChargeStopCommand}"
+                                            CommandParameter="100"
+                                            Content="100" />
+                                    </StackPanel>
+                                    <Slider
+                                        VerticalAlignment="Center"
+                                        IsSnapToTickEnabled="True"
+                                        LargeChange="5"
+                                        Maximum="100"
+                                        Minimum="60"
+                                        SmallChange="1"
+                                        Style="{StaticResource FlatSlider}"
+                                        TickFrequency="1"
+                                        Value="{Binding ChargeStop}" />
+                                </DockPanel>
+                            </StackPanel>
+                        </ui:Card>
+
+                        <ui:Card Margin="0,8,0,0">
+                            <DockPanel>
+                                <ui:SymbolIcon Style="{StaticResource SectionIcon}" Symbol="TopSpeed24" />
+                                <ui:ToggleSwitch
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="GPU Dynamic Boost"
+                                    DockPanel.Dock="Right"
+                                    IsChecked="{Binding DynamicBoostEnabled}" />
+                                <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="GPU Dynamic Boost" />
+                                    <TextBlock Style="{StaticResource Secondary}" Text="The graphics card gets the power the processor leaves free. Off: a fixed limit." />
+                                </StackPanel>
+                            </DockPanel>
+                        </ui:Card>
+
+                        <ui:Card Margin="0,8,0,0">
+                            <DockPanel>
+                                <ui:SymbolIcon Style="{StaticResource SectionIcon}" Symbol="Flash24" />
+                                <ComboBox
+                                    MinWidth="200"
+                                    VerticalAlignment="Center"
+                                    DisplayMemberPath="Name"
+                                    DockPanel.Dock="Right"
+                                    ItemsSource="{Binding PowerPlans}"
+                                    SelectedItem="{Binding SelectedPowerPlan}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="Power plan" />
+                                    <TextBlock Style="{StaticResource Secondary}" Text="Windows" />
+                                </StackPanel>
+                            </DockPanel>
+                        </ui:Card>
+
+                        <ui:Card Margin="0,8,0,0">
+                            <DockPanel>
+                                <ui:SymbolIcon Style="{StaticResource SectionIcon}" Symbol="PlugConnected24" />
+                                <ui:ToggleSwitch
+                                    VerticalAlignment="Center"
+                                    DockPanel.Dock="Right"
+                                    IsChecked="{Binding RememberPerPowerSource}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="Remember per power source" />
+                                    <TextBlock
+                                        Margin="0,0,12,0"
+                                        Style="{StaticResource Secondary}"
+                                        Text="Restores the fan profile and power plan last used on battery and on the charger" />
+                                </StackPanel>
+                            </DockPanel>
+                        </ui:Card>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem AutomationProperties.Name="Keyboard">
+                <TabItem.Header>
+                    <StackPanel Margin="3,4" Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Margin="0,0,6,0"
+                            FontSize="18"
+                            Symbol="Keyboard24" />
+                        <TextBlock VerticalAlignment="Center" Text="Keyboard" />
+                    </StackPanel>
+                </TabItem.Header>
+                <ScrollViewer
+                    Margin="0,0,-14,0"
+                    Padding="0,0,14,0"
+                    VerticalScrollBarVisibility="Auto">
+                    <StackPanel DataContext="{Binding Keyboard}" Style="{StaticResource Page}">
+                        <ui:Card>
+                            <StackPanel>
+                                <DockPanel>
+                                    <ui:SymbolIcon Style="{StaticResource SectionIcon}" Symbol="Keyboard24" />
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource SectionTitle}" Text="Keyboard lighting" />
+                                        <TextBlock Style="{StaticResource Secondary}" Text="{Binding Status}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <StackPanel IsEnabled="{Binding IsAvailable}">
+                                    <UniformGrid Margin="0,12,0,0" Columns="2">
+                                        <ComboBox
+                                            Margin="0,0,4,0"
+                                            DisplayMemberPath="Name"
+                                            ItemsSource="{Binding Effects}"
+                                            MaxDropDownHeight="600"
+                                            SelectedItem="{Binding SelectedEffect}" />
+                                        <Grid Margin="4,0,0,0">
+                                            <ComboBox
+                                                DisplayMemberPath="Name"
+                                                ItemsSource="{Binding Colors}"
+                                                MaxDropDownHeight="600"
+                                                SelectedItem="{Binding SelectedColor}">
+                                                <ComboBox.Style>
+                                                    <Style BasedOn="{StaticResource {x:Type ComboBox}}" TargetType="ComboBox">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding UsesTheme}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ComboBox.Style>
+                                            </ComboBox>
+                                            <ComboBox
+                                                DisplayMemberPath="Name"
+                                                ItemsSource="{Binding Themes}"
+                                                MaxDropDownHeight="600"
+                                                SelectedItem="{Binding SelectedTheme}"
+                                                Visibility="{Binding UsesTheme, Converter={StaticResource BoolToVisibility}}" />
+                                        </Grid>
+                                    </UniformGrid>
+                                    <DockPanel Margin="0,12,0,0">
+                                        <TextBlock
+                                            Width="76"
+                                            VerticalAlignment="Center"
+                                            DockPanel.Dock="Left"
+                                            Style="{StaticResource Secondary}"
+                                            Text="Brightness" />
+                                        <TextBlock
+                                            Width="52"
+                                            VerticalAlignment="Center"
+                                            DockPanel.Dock="Right"
+                                            FontWeight="SemiBold"
+                                            Text="{Binding BrightnessText}"
+                                            TextAlignment="Right" />
+                                        <Slider
+                                            VerticalAlignment="Center"
+                                            IsSnapToTickEnabled="True"
+                                            LargeChange="5"
+                                            Maximum="50"
+                                            Minimum="0"
+                                            SmallChange="1"
+                                            Style="{StaticResource FlatSlider}"
+                                            TickFrequency="1"
+                                            Value="{Binding Brightness}" />
+                                    </DockPanel>
+                                    <DockPanel Margin="0,8,0,0" Visibility="{Binding UsesSpeed, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock
+                                            Width="76"
+                                            VerticalAlignment="Center"
+                                            DockPanel.Dock="Left"
+                                            Style="{StaticResource Secondary}"
+                                            Text="Speed" />
+                                        <TextBlock
+                                            Width="52"
+                                            VerticalAlignment="Center"
+                                            DockPanel.Dock="Right"
+                                            FontWeight="SemiBold"
+                                            Text="{Binding Speed}"
+                                            TextAlignment="Right" />
+                                        <Slider
+                                            VerticalAlignment="Center"
+                                            IsSnapToTickEnabled="True"
+                                            LargeChange="1"
+                                            Maximum="10"
+                                            Minimum="1"
+                                            SmallChange="1"
+                                            Style="{StaticResource FlatSlider}"
+                                            TickFrequency="1"
+                                            Value="{Binding Speed}" />
+                                    </DockPanel>
+                                    <local:KeyboardPictureView
+                                        Margin="0,14,0,0"
+                                        IsHitTestVisible="False"
+                                        Keys="{Binding PreviewKeys}"
+                                        Visibility="{Binding ShowsPreview, Converter={StaticResource BoolToVisibility}}" />
+                                </StackPanel>
+                                <DockPanel Margin="0,14,0,0">
+                                    <ui:Button
+                                        VerticalAlignment="Center"
+                                        Click="EditThemes_Click"
+                                        Content="Edit themes"
+                                        DockPanel.Dock="Right"
+                                        Icon="{ui:SymbolIcon Color20}" />
+                                    <TextBlock
+                                        Margin="0,0,12,0"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource Secondary}"
+                                        Text="Build your own key colours and pick them with the Theme effect" />
+                                </DockPanel>
+                            </StackPanel>
+                        </ui:Card>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem AutomationProperties.Name="Display">
+                <TabItem.Header>
+                    <StackPanel Margin="3,4" Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Margin="0,0,6,0"
+                            FontSize="18"
+                            Symbol="Desktop24" />
+                        <TextBlock VerticalAlignment="Center" Text="Display" />
+                    </StackPanel>
+                </TabItem.Header>
+                <ScrollViewer
+                    Margin="0,0,-14,0"
+                    Padding="0,0,14,0"
+                    VerticalScrollBarVisibility="Auto">
+                    <StackPanel DataContext="{Binding Display}" Style="{StaticResource Page}">
+                        <ui:Card>
+                            <StackPanel>
+                                <DockPanel>
+                                    <ui:SymbolIcon Style="{StaticResource SectionIcon}" Symbol="Color24" />
+                                    <ComboBox
+                                        MinWidth="210"
+                                        VerticalAlignment="Center"
+                                        DisplayMemberPath="Name"
+                                        DockPanel.Dock="Right"
+                                        IsEnabled="{Binding IsAvailable}"
+                                        ItemsSource="{Binding Profiles}"
+                                        MaxDropDownHeight="600"
+                                        SelectedItem="{Binding SelectedProfile}" />
+                                    <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource SectionTitle}" Text="Colour profile" />
+                                        <TextBlock Style="{StaticResource Secondary}" Text="Laptop screen" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <TextBlock
+                                    Margin="0,10,0,0"
+                                    Style="{StaticResource Secondary}"
+                                    Text="{Binding Status}" />
+                            </StackPanel>
+                        </ui:Card>
+
+                        <ui:Card Margin="0,8,0,0" Visibility="{Binding HasBrightness, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <ui:SymbolIcon Style="{StaticResource SectionIcon}" Symbol="BrightnessHigh24" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource SectionTitle}" Text="Brightness" />
+                                        <TextBlock Style="{StaticResource Secondary}" Text="Laptop screen" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Margin="0,12,0,0">
+                                    <TextBlock
+                                        Width="52"
+                                        VerticalAlignment="Center"
+                                        DockPanel.Dock="Right"
+                                        FontWeight="SemiBold"
+                                        Text="{Binding BrightnessText}"
+                                        TextAlignment="Right" />
+                                    <Slider
+                                        VerticalAlignment="Center"
+                                        IsSnapToTickEnabled="True"
+                                        LargeChange="10"
+                                        Maximum="100"
+                                        Minimum="0"
+                                        SmallChange="1"
+                                        Style="{StaticResource FlatSlider}"
+                                        TickFrequency="1"
+                                        Value="{Binding Brightness}" />
+                                </DockPanel>
+                            </StackPanel>
+                        </ui:Card>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem AutomationProperties.Name="Settings">
+                <TabItem.Header>
+                    <StackPanel Margin="3,4" Orientation="Horizontal">
+                        <ui:SymbolIcon
+                            Margin="0,0,6,0"
+                            FontSize="18"
+                            Symbol="Settings24" />
+                        <TextBlock VerticalAlignment="Center" Text="Settings" />
+                    </StackPanel>
+                </TabItem.Header>
+                <ScrollViewer
+                    Margin="0,0,-14,0"
+                    Padding="0,0,14,0"
+                    VerticalScrollBarVisibility="Auto">
+                    <StackPanel Style="{StaticResource Page}">
+                        <ui:Card>
+                            <DockPanel>
+                                <ui:SymbolIcon Style="{StaticResource SectionIcon}" Symbol="Play24" />
+                                <ui:ToggleSwitch
+                                    VerticalAlignment="Center"
+                                    DockPanel.Dock="Right"
+                                    IsChecked="{Binding StartWithWindows}"
+                                    IsEnabled="{Binding CanStartWithWindows}" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="Start with Windows" />
+                                    <TextBlock Style="{StaticResource Secondary}" Text="{Binding StartWithWindowsHint}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </ui:Card>
+
+                        <ui:Card Margin="0,8,0,0" DataContext="{Binding Gigabyte}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <ui:SymbolIcon Style="{StaticResource SectionIcon}" Symbol="Apps24" />
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource SectionTitle}" Text="Gigabyte software" />
+                                        <TextBlock Style="{StaticResource Secondary}" Text="Switched-off parts are closed while AeroLite runs. Nothing is uninstalled." />
+                                    </StackPanel>
+                                </DockPanel>
+                                <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding Components}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel
+                                                Margin="0,12,0,0"
+                                                Background="Transparent"
+                                                ToolTip="{Binding Description}">
+                                                <ui:ToggleSwitch
+                                                    VerticalAlignment="Center"
+                                                    DockPanel.Dock="Right"
+                                                    IsChecked="{Binding IsAllowed}" />
+                                                <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Title}" />
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse
+                                                            Width="8"
+                                                            Height="8"
+                                                            Margin="0,1,6,0"
+                                                            VerticalAlignment="Center">
+                                                            <Ellipse.Style>
+                                                                <Style TargetType="Ellipse">
+                                                                    <Setter Property="Fill" Value="{DynamicResource ControlStrongFillColorDefaultBrush}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsRunning}" Value="True">
+                                                                            <Setter Property="Fill" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Ellipse.Style>
+                                                        </Ellipse>
+                                                        <TextBlock Style="{StaticResource Secondary}" Text="{Binding Status}" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock
+                                    Margin="0,12,0,0"
+                                    Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                                    Style="{StaticResource Secondary}"
+                                    Text="{Binding Problem}" />
+                            </StackPanel>
+                        </ui:Card>
+
+                        <TextBlock
+                            Margin="0,12,0,0"
+                            HorizontalAlignment="Center"
+                            Style="{StaticResource Secondary}"
+                            Text="{Binding DeviceSummary}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</ui:FluentWindow>
