@@ -65,6 +65,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private bool _startWithWindows;
     private string? _statusMessage;
     private bool? _onAcPower;
+    private int? _chargePercent;
     private int? _batteryCycles;
     private BatteryCapacity _batteryCapacity;
     private BatteryRate _batteryRate;
@@ -221,8 +222,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    public string ChargeLimitSummary =>
-        _chargeLimitEnabled ? $"Charging stops at {_chargeStop} %" : "No charge limit";
+    public string ChargeLimitSummary
+    {
+        get
+        {
+            if (!_chargeLimitEnabled)
+                return "No charge limit";
+            if (_onAcPower is true && _chargePercent >= _chargeStop && _batteryRate.Milliwatts <= 0)
+                return $"{(_chargePercent > _chargeStop ? "Above" : "At")} the {_chargeStop} % limit, not charging";
+
+            return $"Charging stops at {_chargeStop} %";
+        }
+    }
 
     public int ChargeStop
     {
@@ -540,6 +551,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         BatteryStatus battery = WindowsPower.ReadBattery();
         bool powerSourceChanged = _onAcPower is { } previous && previous != battery.OnAcPower;
         _onAcPower = battery.OnAcPower;
+        _chargePercent = battery.ChargePercent;
+        OnPropertyChanged(nameof(ChargeLimitSummary));
 
         string charge = battery.ChargePercent is { } percent ? $"{percent} %" : NoValue;
         string source = battery.OnAcPower ? "Plugged in" : "On battery";
