@@ -150,6 +150,8 @@ public partial class ThemeEditorWindow : FluentWindow
 
     private void ThemeName_LostFocus(object sender, RoutedEventArgs e) => ViewModel?.FinishRename();
 
+    private void Hex_LostFocus(object sender, RoutedEventArgs e) => ViewModel?.FinishHex();
+
     private void Swatch_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: SwatchViewModel swatch } || ViewModel is not { } viewModel)
@@ -206,6 +208,6 @@ public partial class ThemeEditorWindow : FluentWindow
     private void Picture_KeyDraggedOver(KeyViewModel key)
     {
         if (!Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
-            ViewModel?.Paint(key);
+            ViewModel?.Paint(key, continues: true);
     }
 }

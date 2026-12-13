@@ -132,6 +132,12 @@
         </Style>
     </ui:FluentWindow.Resources>
 
+    <ui:FluentWindow.InputBindings>
+        <KeyBinding Key="Z" Command="{Binding UndoCommand}" Modifiers="Ctrl" />
+        <KeyBinding Key="Y" Command="{Binding RedoCommand}" Modifiers="Ctrl" />
+        <KeyBinding Key="Z" Command="{Binding RedoCommand}" Modifiers="Ctrl+Shift" />
+    </ui:FluentWindow.InputBindings>
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -204,6 +210,22 @@
                         Margin="8,0,0,0"
                         Command="{Binding DeleteThemeCommand}"
                         Content="Delete" />
+                    <ui:Button
+                        Margin="16,0,0,0"
+                        Padding="7"
+                        AutomationProperties.Name="Undo"
+                        Command="{Binding UndoCommand}"
+                        Icon="{ui:SymbolIcon ArrowUndo20}"
+                        IsEnabled="{Binding CanUndo}"
+                        ToolTip="Undo (Ctrl+Z)" />
+                    <ui:Button
+                        Margin="4,0,0,0"
+                        Padding="7"
+                        AutomationProperties.Name="Redo"
+                        Command="{Binding RedoCommand}"
+                        Icon="{ui:SymbolIcon ArrowRedo20}"
+                        IsEnabled="{Binding CanRedo}"
+                        ToolTip="Redo (Ctrl+Y)" />
                 </StackPanel>
             </DockPanel>
 
@@ -401,6 +423,17 @@
                             Minimum="{x:Static local:ThemeEditorViewModel.MinBrightness}"
                             Style="{StaticResource ColourSlider}"
                             Value="{Binding Brightness}" />
+
+                        <DockPanel Margin="2,14,0,0">
+                            <ui:TextBox
+                                Width="110"
+                                AutomationProperties.Name="Hex"
+                                ClearButtonEnabled="False"
+                                DockPanel.Dock="Right"
+                                LostFocus="Hex_LostFocus"
+                                Text="{Binding Hex, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Style="{StaticResource Secondary}" Text="Hex" />
+                        </DockPanel>
                     </StackPanel>
                 </Border>
             </Popup>

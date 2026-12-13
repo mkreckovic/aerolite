@@ -129,6 +129,9 @@ public enum UnsavedChoice
 /// </summary>
 public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
 {
+    // A slider reports every step of a drag. Steps that follow each other this closely are undone together.
+    private static readonly TimeSpan SameChange = TimeSpan.FromMilliseconds(700);
+
     /// <summary>In percent. The keys show next to nothing of darker colours.</summary>
     public const double MinBrightness = 25;
 
@@ -143,6 +146,13 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
     private double _brightness = 100;
     private string _status = string.Empty;
     private string _themeName = string.Empty;
+    private string _hex = string.Empty;
+
+    private readonly Stack<Draft> _undo = new();
+    private readonly Stack<Draft> _redo = new();
+    private Draft _current = new([], []);
+    private bool _stepIsOpen;
+    private DateTime _lastColorChange;
 
     public ThemeEditorViewModel(KeyboardViewModel keyboard)
     {
@@ -160,6 +170,8 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
         AddSwatchCommand = new RelayCommand(_ => AddSwatch());
         RemoveSwatchCommand = new RelayCommand(_ => RemoveSelectedSwatch());
         PaintGroupCommand = new RelayCommand(parameter => PaintGroup((parameter as KeyGroupOption)?.Group));
+        UndoCommand = new RelayCommand(_ => Step(_undo, _redo));
+        RedoCommand = new RelayCommand(_ => Step(_redo, _undo));
         SetColorCommand = new RelayCommand(parameter =>
         {
             if (parameter is QuickColor quick && _selectedSwatch is not null)
@@ -214,6 +226,14 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
     public ICommand PaintGroupCommand { get; }
 
     public ICommand SetColorCommand { get; }
+
+    public ICommand UndoCommand { get; }
+
+    public ICommand RedoCommand { get; }
+
+    public bool CanUndo => _undo.Count > 0;
+
+    public bool CanRedo => _redo.Count > 0;
 
     public ICommand SaveCommand { get; }
 
@@ -352,6 +372,21 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>The selected colour as #RRGGBB. Text that is not a whole colour yet changes nothing.</summary>
+    public string Hex
+    {
+        get => _hex;
+        set
+        {
+            if (!SetProperty(ref _hex, value) || _loading || _selectedSwatch is null || !Rgb.TryParse(value, out Rgb rgb))
+                return;
+
+            _selectedSwatch.Color = Color.FromRgb(rgb.R, rgb.G, rgb.B);
+            ShowInSliders(_selectedSwatch);
+            RecordChange();
+        }
+    }
+
     public string Status
     {
         get => _status;
@@ -387,15 +422,16 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
 
     public void SelectSwatch(SwatchViewModel swatch) => Select(swatch);
 
-    public void Paint(KeyViewModel key)
+    /// <param name="key">The key to colour.</param>
+    /// <param name="continues">True while the pointer is dragged on from another key. Undo takes back the whole drag.</param>
+    public void Paint(KeyViewModel key, bool continues = false)
     {
-        if (_eraserSelected)
-            key.Swatch = null;
-        else if (_selectedSwatch is not null)
-            key.Swatch = _selectedSwatch;
-
-        UpdateHasChanges();
+        SetSwatch(key);
+        RecordChange(continues);
     }
+
+    /// <summary>Called when the hex box loses focus: an unfinished text goes back to the colour.</summary>
+    public void FinishHex() => ShowHex();
 
     /// <summary>Makes the colour of <paramref name="key"/> the one to paint with.</summary>
     public void PickFrom(KeyViewModel key)
@@ -522,6 +558,75 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>
+    /// Makes the change just made a step that can be undone. A change that continues the one before it
+    /// joins its step.
+    /// </summary>
+    private void RecordChange(bool continues = false)
+    {
+        _stepIsOpen &= continues;
+        _lastColorChange = DateTime.MinValue;
+        Draft changed = Capture();
+        if (changed.Matches(_current))
+            return;
+
+        if (!_stepIsOpen)
+            _undo.Push(_current);
+        _stepIsOpen = true;
+        _redo.Clear();
+        _current = changed;
+        NotifyHistory();
+        UpdateHasChanges();
+    }
+
+    private void Step(Stack<Draft> from, Stack<Draft> to)
+    {
+        if (!from.TryPop(out Draft? draft))
+            return;
+
+        to.Push(_current);
+        _current = draft;
+        _stepIsOpen = false;
+        Show(draft);
+        NotifyHistory();
+        UpdateHasChanges();
+    }
+
+    private void StartHistory()
+    {
+        _undo.Clear();
+        _redo.Clear();
+        _current = Capture();
+        _stepIsOpen = false;
+        NotifyHistory();
+    }
+
+    private void NotifyHistory()
+    {
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
+    }
+
+    private Draft Capture() => new(
+        Palette.Select(swatch => swatch.Color).ToArray(),
+        Keys.Select(key => key.Swatch is null ? KeyboardTheme.Off : Palette.IndexOf(key.Swatch)).ToArray());
+
+    private void Show(Draft draft)
+    {
+        // The swatches are kept, because the colour editor is anchored to the one it is open for.
+        while (Palette.Count > draft.Palette.Length)
+            Palette.RemoveAt(Palette.Count - 1);
+        while (Palette.Count < draft.Palette.Length)
+            Palette.Add(new SwatchViewModel(Colors.White));
+        foreach ((SwatchViewModel swatch, Color color) in Palette.Zip(draft.Palette))
+            swatch.Color = color;
+        foreach ((KeyViewModel key, int swatch) in Keys.Zip(draft.KeySwatches))
+            key.Swatch = swatch < 0 ? null : Palette[swatch];
+
+        if (!_eraserSelected)
+            Select(_selectedSwatch is not null && Palette.Contains(_selectedSwatch) ? _selectedSwatch : Palette.LastOrDefault());
+    }
+
     private void UpdateHasChanges() => HasChanges = !_loading && _theme is { } theme && !DraftMatches(theme);
 
     private bool DraftMatches(KeyboardTheme theme)
@@ -584,6 +689,7 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
         }
 
         Select(Palette.FirstOrDefault());
+        StartHistory();
         UpdateHasChanges();
         NotifyState();
     }
@@ -634,7 +740,7 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
         var swatch = new SwatchViewModel(Colors.White);
         Palette.Add(swatch);
         Select(swatch);
-        UpdateHasChanges();
+        RecordChange();
     }
 
     private void RemoveSelectedSwatch()
@@ -646,13 +752,22 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
             key.Swatch = null;
         Palette.Remove(swatch);
         Select(Palette.FirstOrDefault());
-        UpdateHasChanges();
+        RecordChange();
     }
 
     private void PaintGroup(KeyGroup? group)
     {
         foreach (KeyViewModel key in Keys.Where(key => group is null || key.Key.Group == group))
-            Paint(key);
+            SetSwatch(key);
+        RecordChange();
+    }
+
+    private void SetSwatch(KeyViewModel key)
+    {
+        if (_eraserSelected)
+            key.Swatch = null;
+        else if (_selectedSwatch is not null)
+            key.Swatch = _selectedSwatch;
     }
 
     private void Select(SwatchViewModel? swatch)
@@ -672,11 +787,24 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
         if (swatch is null)
             return;
 
+        ShowInSliders(swatch);
+        ShowHex();
+    }
+
+    private void ShowInSliders(SwatchViewModel swatch)
+    {
         (double hue, double saturation, double value) = KeyboardColor.ToHsv(ToRgb(swatch.Color));
         _loading = true;
         Hue = hue;
         Vividness = saturation * 100;
         Brightness = value * 100;
+        _loading = false;
+    }
+
+    private void ShowHex()
+    {
+        _loading = true;
+        Hex = _selectedSwatch is null ? string.Empty : ToRgb(_selectedSwatch.Color).ToString();
         _loading = false;
     }
 
@@ -687,14 +815,18 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
 
         Rgb rgb = KeyboardColor.FromHsv(_hue, _vividness / 100, _brightness / 100);
         _selectedSwatch.Color = Color.FromRgb(rgb.R, rgb.G, rgb.B);
-        UpdateHasChanges();
+        ShowHex();
+
+        DateTime now = DateTime.UtcNow;
+        RecordChange(continues: now - _lastColorChange < SameChange);
+        _lastColorChange = now;
     }
 
     private void SetSelectedColor(Color color)
     {
         _selectedSwatch!.Color = color;
         Select(_selectedSwatch);
-        UpdateHasChanges();
+        RecordChange();
     }
 
     private bool TrySave(KeyboardTheme theme)
@@ -712,4 +844,12 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
     }
 
     private static Rgb ToRgb(Color color) => new(color.R, color.G, color.B);
+
+    /// <param name="Palette">The colours of the theme.</param>
+    /// <param name="KeySwatches">For every key its index in the palette, or <see cref="KeyboardTheme.Off"/>.</param>
+    private sealed record Draft(Color[] Palette, int[] KeySwatches)
+    {
+        public bool Matches(Draft other) =>
+            Palette.SequenceEqual(other.Palette) && KeySwatches.SequenceEqual(other.KeySwatches);
+    }
 }

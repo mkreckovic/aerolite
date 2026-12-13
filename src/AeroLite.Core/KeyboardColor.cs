@@ -16,6 +16,14 @@ public readonly record struct Rgb(byte R, byte G, byte B)
             byte.Parse(digits.AsSpan(4, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture));
     }
 
+    public static bool TryParse(string hex, out Rgb color)
+    {
+        string digits = hex.Trim().TrimStart('#');
+        bool isColor = digits.Length == 6 && digits.All(char.IsAsciiHexDigit);
+        color = isColor ? Parse(digits) : default;
+        return isColor;
+    }
+
     public override string ToString() => $"#{R:X2}{G:X2}{B:X2}";
 }
 
