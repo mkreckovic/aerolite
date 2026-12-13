@@ -8,7 +8,10 @@ AeroLite does the parts of Control Center that matter day to day: fans, battery,
 
 > Unofficial. Not affiliated with or endorsed by GIGABYTE. It runs on one laptop model only and changes firmware settings, so use it at your own risk.
 
-![Overview tab](docs/images/overview.png) ![Power tab](docs/images/power.png)
+<p>
+  <img src="docs/images/overview.png" width="320" alt="Overview tab">
+  <img src="docs/images/power.png" width="320" alt="Power tab">
+</p>
 
 ## Features
 
