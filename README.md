@@ -82,6 +82,7 @@ The app and the CLI need administrator rights to talk to the firmware. See [docs
 - [Hardware](docs/hardware.md): the firmware interface, what each setting does, Fn key codes, how Control Center behaves.
 - [Keyboard](docs/keyboard.md): the lighting controller's protocol and the colour conversion.
 - [Development](docs/development.md): building, testing on the laptop, releases, the icon.
+- [Commit messages](.github/commit-instructions.md): types, scopes and rules.
 
 ## Credits
 

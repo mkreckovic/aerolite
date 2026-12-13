@@ -44,6 +44,10 @@ Synthetic mouse clicks are unreliable on a laptop with several monitors at diffe
 
 When a library or font is added, put its licence text in `installer\licenses`; the setup program installs that folder next to the app.
 
+## Commits
+
+Commit messages follow [.github/commit-instructions.md](../.github/commit-instructions.md). The commit message generation in VS Code reads the same guide, through `.vscode/settings.json`.
+
 ## Icon
 
 The icon is drawn once, as `AppIconImage` in `src\AeroLite.App\Assets\AppIcon.xaml`. The title bars use that drawing directly. After changing it, run `tools\make-icon.ps1`, which renders it into `aerolite.ico` (15 sizes, used for the executable, the windows, the tray and the setup program) and `docs\images\icon.png`.
