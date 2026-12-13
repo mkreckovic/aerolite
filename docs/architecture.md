@@ -8,7 +8,11 @@
 - Everything else through documented Windows APIs: battery, power plans, colour management, display brightness, Wi-Fi radio, raw input, Task Scheduler.
 - No kernel driver, no direct embedded-controller access, no service.
 
-Why not the alternatives: Rust with Tauri would have needed an elevated WebView2 and three toolchains; WinUI 3 has a heavier deployment and no built-in tray; running AeroCtl as is would have written a fan profile at start and offered software fan control.
+Why not the alternatives:
+
+- **Rust with Tauri** would have needed an elevated WebView2 and three toolchains.
+- **WinUI 3** has the Windows 11 look and smooth scrolling built in. It has a heavier deployment, and it has no simple way to make the transparent window that the on-screen note uses. Neither WinUI 3 nor WPF has a tray icon of its own.
+- **AeroCtl** as it is would have written a fan profile at start, and it offers software fan control.
 
 ## Projects
 
