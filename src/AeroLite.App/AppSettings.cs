@@ -41,6 +41,9 @@ internal sealed class AppSettings
 
     public KeyboardLighting? Keyboard { get; set; }
 
+    /// <summary>The built-in effect used last, kept while a theme is shown.</summary>
+    public KeyboardEffectType? LastKeyboardEffect { get; set; }
+
     /// <summary>The theme last sent to the keyboard.</summary>
     public Guid? KeyboardThemeId { get; set; }
 

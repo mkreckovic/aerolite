@@ -1,6 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
-
+using System.Windows.Controls;
 using System.Windows.Threading;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
@@ -21,22 +21,28 @@ public partial class MainWindow : FluentWindow
 
     private ThemeEditorWindow? _themeEditor;
 
-    private async void EditThemes_Click(object sender, RoutedEventArgs e)
+    private async void EditTheme_Click(object sender, RoutedEventArgs e)
     {
-        if (_themeEditor is not null)
-        {
-            _themeEditor.Activate();
-            return;
-        }
-
         if (DataContext is not MainViewModel main)
             return;
 
-        var viewModel = new ThemeEditorViewModel(main.Keyboard);
-        _themeEditor = new ThemeEditorWindow { DataContext = viewModel, Owner = this };
-        _themeEditor.Closed += (_, _) => _themeEditor = null;
-        _themeEditor.Show();
-        await viewModel.InitializeAsync();
+        if (_themeEditor is null)
+        {
+            _themeEditor = new ThemeEditorWindow { DataContext = new ThemeEditorViewModel(main.Keyboard), Owner = this };
+            _themeEditor.Closed += (_, _) => _themeEditor = null;
+            _themeEditor.Show();
+        }
+
+        _themeEditor.Activate();
+        if (_themeEditor.DataContext is ThemeEditorViewModel editor)
+            await editor.OpenAsync(main.Keyboard.SelectedTile);
+    }
+
+    private void ThemeList_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        // The list has no size yet at this point, so scrolling waits until it has been laid out.
+        if (sender is ListBox { IsVisible: true } list)
+            Dispatcher.BeginInvoke(() => list.ScrollIntoView(list.SelectedItem), DispatcherPriority.Loaded);
     }
 
     /// <summary>Closes the theme editor, asking about unsaved changes first. Returns false when the user cancels.</summary>

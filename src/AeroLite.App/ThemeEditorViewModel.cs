@@ -169,7 +169,7 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
 
     public IReadOnlyList<KeyViewModel> Keys { get; }
 
-    /// <summary>The same list the Keyboard tab offers.</summary>
+    /// <summary>The user's own themes. The built-in ones can only be copied.</summary>
     public ObservableCollection<KeyboardTheme> Themes => _keyboard.Themes;
 
     public ObservableCollection<SwatchViewModel> Palette { get; } = [];
@@ -362,24 +362,27 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
         }
     }
 
-    private bool IsInThemeSlot => _theme is not null && ReferenceEquals(_keyboard.SelectedTheme, _theme);
+    private bool IsInThemeSlot => _theme is not null && ReferenceEquals(_keyboard.ThemeOnKeyboard, _theme);
 
     public void Dispose() => _keyboard.PropertyChanged -= OnKeyboardChanged;
 
-    /// <summary>Loads the saved themes. The first time, the colours already on the keyboard become a theme.</summary>
-    public async Task InitializeAsync()
+    /// <summary>
+    /// Opens one of the user's themes, or a new copy of a built-in one. The first time, the colours that
+    /// were on the keyboard before AeroLite become a theme too.
+    /// </summary>
+    public async Task OpenAsync(ThemeTile tile)
     {
-        if (Themes.Count == 0)
-        {
-            byte[]? original = await _keyboard.ReadOriginalImageAsync();
-            KeyboardTheme first = original is null
-                ? new KeyboardTheme { Name = "My theme", Palette = ["#FFFFFF"] }
-                : KeyboardTheme.FromImage("My colours", original);
-            Themes.Add(first);
-            TrySave(first);
-        }
+        if (ReferenceEquals(_theme, tile.Theme) || !await ResolveChangesAsync())
+            return;
 
-        Load(_keyboard.SelectedTheme ?? Themes[0]);
+        bool hadNoThemes = Themes.Count == 0;
+        if (tile.IsBuiltIn)
+            AddTheme(tile.Theme.Copy($"{tile.Theme.Name} copy"));
+        else
+            Load(tile.Theme);
+
+        if (hadNoThemes)
+            await ImportOriginalAsync();
     }
 
     public void SelectSwatch(SwatchViewModel swatch) => Select(swatch);
@@ -436,12 +439,26 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
         }
     }
 
+    private async Task ImportOriginalAsync()
+    {
+        if (await _keyboard.ReadOriginalImageAsync() is not { } image)
+            return;
+
+        KeyboardTheme original = KeyboardTheme.FromImage("My colours", image);
+        if (original.Palette.Count == 0)
+            return;
+
+        Themes.Add(original);
+        TrySave(original);
+    }
+
     private async Task SaveAsync()
     {
         if (_theme is not { } theme)
             return;
 
         WriteDraftInto(theme);
+        _keyboard.RefreshTheme(theme);
         bool saved = TrySave(theme);
         UpdateHasChanges();
         if (IsInThemeSlot)
@@ -525,7 +542,7 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
 
     private void OnKeyboardChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(KeyboardViewModel.SelectedTheme) or nameof(KeyboardViewModel.UsesTheme))
+        if (e.PropertyName is nameof(KeyboardViewModel.ThemeOnKeyboard) or nameof(KeyboardViewModel.UsesTheme))
             NotifyState();
     }
 
@@ -576,6 +593,7 @@ public sealed class ThemeEditorViewModel : ObservableObject, IDisposable
         Themes.Add(theme);
         TrySave(theme);
         Load(theme);
+        _keyboard.SelectTheme(theme);
     }
 
     private async Task DeleteThemeAsync()

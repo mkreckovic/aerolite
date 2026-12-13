@@ -20,7 +20,7 @@ AeroLite does the parts of Control Center that matter day to day: fans, battery,
 - **Battery charge limit:** 60 to 100 %. The firmware forgets the limit during sleep, so AeroLite writes it again.
 - **GPU Dynamic Boost:** on or off. Off fixes the graphics card's power limit.
 - **Windows power plan,** optionally remembered separately for battery and charger.
-- **Keyboard lighting:** effects, brightness and speed, plus a per-key theme editor with a picture of the keyboard. Colours are converted so that the keys look like the colour picked on screen.
+- **Keyboard lighting:** effects, brightness and speed, a gallery of 14 built-in colour themes (code editors, games, moods), and a per-key editor for your own. Colours are converted so that the keys look like the colour picked on screen.
 - **Display:** the screen's colour profile (the factory Pantone profile, sRGB, 5800 to 6800 K) and its brightness.
 - **Fn keys** that need software without Control Center: screen brightness, Wi-Fi, lock, the fan key and the touchpad note. Each shows a small on-screen note styled like Windows' own.
 - **Tray icon:** the temperatures in its tooltip, and a menu for the fan profiles.
@@ -92,6 +92,8 @@ Protocol knowledge comes from these projects. No code was copied from them.
 - [AeroControl](https://github.com/lavann/AeroControl) (MIT): the safety model of a write allowlist bound to model and BIOS, with readback.
 - [gigabyte-laptop-wmi](https://github.com/tangalbert919/gigabyte-laptop-wmi) (GPL-2.0): method IDs and value ranges.
 - [fusion-kbd](https://github.com/magoomby/fusion-kbd) (Unlicense): keyboard lighting on the same controller.
+
+The built-in themes Monokai, Dracula, Gruvbox, Tokyo Night and Synthwave '84 are adapted from the colours of the code editor themes of the same names.
 
 Shipped with the app: [WPF-UI](https://github.com/lepoco/wpfui) (MIT), [H.NotifyIcon](https://github.com/HavenDV/H.NotifyIcon) (MIT), the [Khand](https://fonts.google.com/specimen/Khand) font (SIL Open Font License) and the .NET runtime (MIT). Their licence texts are in [installer/licenses](installer/licenses).
 

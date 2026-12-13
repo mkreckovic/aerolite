@@ -57,6 +57,93 @@
         <Style x:Key="Page" TargetType="StackPanel">
             <Setter Property="Margin" Value="0,12,0,16" />
         </Style>
+        <Style x:Key="ColourContainer" TargetType="ListBoxItem">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="ToolTip" Value="{Binding Name}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid
+                            Width="32"
+                            Height="32"
+                            Margin="0,0,4,0"
+                            Background="Transparent">
+                            <!--  Two Ellipse elements are rounded to whole pixels on their own and end up off-centre.  -->
+                            <Path
+                                x:Name="Ring"
+                                Stroke="{DynamicResource TextFillColorPrimaryBrush}"
+                                StrokeThickness="0">
+                                <Path.Data>
+                                    <EllipseGeometry
+                                        Center="16,16"
+                                        RadiusX="15"
+                                        RadiusY="15" />
+                                </Path.Data>
+                            </Path>
+                            <Path
+                                Fill="{Binding Brush}"
+                                Stroke="{DynamicResource ControlStrongStrokeColorDefaultBrush}"
+                                StrokeThickness="1">
+                                <Path.Data>
+                                    <EllipseGeometry
+                                        Center="16,16"
+                                        RadiusX="10.5"
+                                        RadiusY="10.5" />
+                                </Path.Data>
+                            </Path>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Ring" Property="StrokeThickness" Value="2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ThemeTileContainer" TargetType="ListBoxItem">
+            <Setter Property="AutomationProperties.Name" Value="{Binding Theme.Name}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <StackPanel Margin="0,0,0,8" Background="Transparent">
+                            <Border
+                                x:Name="Ring"
+                                Padding="2"
+                                BorderBrush="Transparent"
+                                BorderThickness="2"
+                                CornerRadius="7">
+                                <Image Source="{Binding Picture}" Stretch="Uniform" />
+                            </Border>
+                            <DockPanel Margin="4,2,4,0">
+                                <ui:SymbolIcon
+                                    DockPanel.Dock="Right"
+                                    FontSize="14"
+                                    Foreground="{DynamicResource SystemFillColorSuccessBrush}"
+                                    Symbol="CheckmarkCircle16"
+                                    ToolTip="On the keyboard"
+                                    Visibility="{Binding IsOnKeyboard, Converter={StaticResource BoolToVisibility}}" />
+                                <TextBlock
+                                    FontSize="12"
+                                    Text="{Binding Theme.Name}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource ControlStrongStrokeColorDefaultBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource SliderThumbBackground}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </ui:FluentWindow.Resources>
 
     <Grid>
@@ -341,125 +428,229 @@
                         <TextBlock VerticalAlignment="Center" Text="Keyboard" />
                     </StackPanel>
                 </TabItem.Header>
-                <ScrollViewer
-                    Margin="0,0,-14,0"
-                    Padding="0,0,14,0"
-                    VerticalScrollBarVisibility="Auto">
-                    <StackPanel DataContext="{Binding Keyboard}" Style="{StaticResource Page}">
-                        <ui:Card>
-                            <StackPanel>
-                                <DockPanel>
-                                    <ui:SymbolIcon Style="{StaticResource SectionIcon}" Symbol="Keyboard24" />
-                                    <StackPanel>
-                                        <TextBlock Style="{StaticResource SectionTitle}" Text="Keyboard lighting" />
-                                        <TextBlock Style="{StaticResource Secondary}" Text="{Binding Status}" />
-                                    </StackPanel>
-                                </DockPanel>
-                                <StackPanel IsEnabled="{Binding IsAvailable}">
-                                    <UniformGrid Margin="0,12,0,0" Columns="2">
-                                        <ComboBox
-                                            Margin="0,0,4,0"
-                                            DisplayMemberPath="Name"
-                                            ItemsSource="{Binding Effects}"
-                                            MaxDropDownHeight="600"
-                                            SelectedItem="{Binding SelectedEffect}" />
-                                        <Grid Margin="4,0,0,0">
-                                            <ComboBox
-                                                DisplayMemberPath="Name"
-                                                ItemsSource="{Binding Colors}"
-                                                MaxDropDownHeight="600"
-                                                SelectedItem="{Binding SelectedColor}">
-                                                <ComboBox.Style>
-                                                    <Style BasedOn="{StaticResource {x:Type ComboBox}}" TargetType="ComboBox">
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding UsesTheme}" Value="True">
-                                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </ComboBox.Style>
-                                            </ComboBox>
-                                            <ComboBox
-                                                DisplayMemberPath="Name"
-                                                ItemsSource="{Binding Themes}"
-                                                MaxDropDownHeight="600"
-                                                SelectedItem="{Binding SelectedTheme}"
-                                                Visibility="{Binding UsesTheme, Converter={StaticResource BoolToVisibility}}" />
-                                        </Grid>
-                                    </UniformGrid>
-                                    <DockPanel Margin="0,12,0,0">
-                                        <TextBlock
-                                            Width="76"
-                                            VerticalAlignment="Center"
-                                            DockPanel.Dock="Left"
-                                            Style="{StaticResource Secondary}"
-                                            Text="Brightness" />
-                                        <TextBlock
-                                            Width="52"
-                                            VerticalAlignment="Center"
-                                            DockPanel.Dock="Right"
-                                            FontWeight="SemiBold"
-                                            Text="{Binding BrightnessText}"
-                                            TextAlignment="Right" />
-                                        <Slider
-                                            VerticalAlignment="Center"
-                                            IsSnapToTickEnabled="True"
-                                            LargeChange="5"
-                                            Maximum="50"
-                                            Minimum="0"
-                                            SmallChange="1"
-                                            Style="{StaticResource FlatSlider}"
-                                            TickFrequency="1"
-                                            Value="{Binding Brightness}" />
-                                    </DockPanel>
-                                    <DockPanel Margin="0,8,0,0" Visibility="{Binding UsesSpeed, Converter={StaticResource BoolToVisibility}}">
-                                        <TextBlock
-                                            Width="76"
-                                            VerticalAlignment="Center"
-                                            DockPanel.Dock="Left"
-                                            Style="{StaticResource Secondary}"
-                                            Text="Speed" />
-                                        <TextBlock
-                                            Width="52"
-                                            VerticalAlignment="Center"
-                                            DockPanel.Dock="Right"
-                                            FontWeight="SemiBold"
-                                            Text="{Binding Speed}"
-                                            TextAlignment="Right" />
-                                        <Slider
-                                            VerticalAlignment="Center"
-                                            IsSnapToTickEnabled="True"
-                                            LargeChange="1"
-                                            Maximum="10"
-                                            Minimum="1"
-                                            SmallChange="1"
-                                            Style="{StaticResource FlatSlider}"
-                                            TickFrequency="1"
-                                            Value="{Binding Speed}" />
-                                    </DockPanel>
-                                    <local:KeyboardPictureView
-                                        Margin="0,14,0,0"
-                                        IsHitTestVisible="False"
-                                        Keys="{Binding PreviewKeys}"
-                                        Visibility="{Binding ShowsPreview, Converter={StaticResource BoolToVisibility}}" />
+                <Grid Margin="0,12,0,0" DataContext="{Binding Keyboard}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <ui:Card>
+                        <StackPanel>
+                            <DockPanel>
+                                <ui:SymbolIcon Style="{StaticResource SectionIcon}" Symbol="Keyboard24" />
+                                <StackPanel
+                                    DockPanel.Dock="Right"
+                                    IsEnabled="{Binding IsAvailable}"
+                                    Orientation="Horizontal">
+                                    <RadioButton
+                                        Width="88"
+                                        Content="Theme"
+                                        GroupName="LightingMode"
+                                        IsChecked="{Binding ShowsThemes}"
+                                        Style="{DynamicResource {x:Type ToggleButton}}" />
+                                    <RadioButton
+                                        Width="88"
+                                        Margin="8,0,0,0"
+                                        Content="Effect"
+                                        GroupName="LightingMode"
+                                        IsChecked="{Binding ShowsEffects}"
+                                        Style="{DynamicResource {x:Type ToggleButton}}" />
                                 </StackPanel>
-                                <DockPanel Margin="0,14,0,0">
-                                    <ui:Button
-                                        VerticalAlignment="Center"
-                                        Click="EditThemes_Click"
-                                        Content="Edit themes"
-                                        DockPanel.Dock="Right"
-                                        Icon="{ui:SymbolIcon Color20}" />
+                                <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource SectionTitle}" Text="Lighting" />
+                                    <TextBlock Text="{Binding Status}">
+                                        <TextBlock.Style>
+                                            <Style BasedOn="{StaticResource Secondary}" TargetType="TextBlock">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Status}" Value="">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Margin="0,10,0,0" IsEnabled="{Binding IsAvailable}">
+                                <TextBlock
+                                    Width="76"
+                                    VerticalAlignment="Center"
+                                    DockPanel.Dock="Left"
+                                    Style="{StaticResource Secondary}"
+                                    Text="Brightness" />
+                                <TextBlock
+                                    Width="52"
+                                    VerticalAlignment="Center"
+                                    DockPanel.Dock="Right"
+                                    FontWeight="SemiBold"
+                                    Text="{Binding BrightnessText}"
+                                    TextAlignment="Right" />
+                                <Slider
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="Brightness"
+                                    IsSnapToTickEnabled="True"
+                                    LargeChange="5"
+                                    Maximum="50"
+                                    Minimum="0"
+                                    SmallChange="1"
+                                    Style="{StaticResource FlatSlider}"
+                                    TickFrequency="1"
+                                    Value="{Binding Brightness}" />
+                            </DockPanel>
+                            <StackPanel IsEnabled="{Binding IsAvailable}" Visibility="{Binding ShowsEffects, Converter={StaticResource BoolToVisibility}}">
+                                <DockPanel Margin="0,10,0,0">
                                     <TextBlock
-                                        Margin="0,0,12,0"
+                                        Width="76"
                                         VerticalAlignment="Center"
+                                        DockPanel.Dock="Left"
                                         Style="{StaticResource Secondary}"
-                                        Text="Build your own key colours and pick them with the Theme effect" />
+                                        Text="Effect" />
+                                    <ComboBox
+                                        Width="220"
+                                        HorizontalAlignment="Left"
+                                        AutomationProperties.Name="Effect"
+                                        DisplayMemberPath="Name"
+                                        ItemsSource="{Binding Effects}"
+                                        MaxDropDownHeight="600"
+                                        SelectedItem="{Binding SelectedEffect}" />
+                                </DockPanel>
+                                <DockPanel Margin="0,10,0,0" Visibility="{Binding UsesColor, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock
+                                        Width="76"
+                                        VerticalAlignment="Center"
+                                        DockPanel.Dock="Left"
+                                        Style="{StaticResource Secondary}"
+                                        Text="Colour" />
+                                    <ListBox
+                                        Margin="-4,0,0,0"
+                                        Padding="0"
+                                        AutomationProperties.Name="Colour"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        ItemContainerStyle="{StaticResource ColourContainer}"
+                                        ItemsSource="{Binding Colors}"
+                                        SelectedItem="{Binding SelectedColor}">
+                                        <ListBox.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ListBox.ItemsPanel>
+                                    </ListBox>
+                                </DockPanel>
+                                <DockPanel Margin="0,10,0,0" Visibility="{Binding UsesSpeed, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBlock
+                                        Width="76"
+                                        VerticalAlignment="Center"
+                                        DockPanel.Dock="Left"
+                                        Style="{StaticResource Secondary}"
+                                        Text="Speed" />
+                                    <TextBlock
+                                        Width="52"
+                                        VerticalAlignment="Center"
+                                        DockPanel.Dock="Right"
+                                        FontWeight="SemiBold"
+                                        Text="{Binding Speed}"
+                                        TextAlignment="Right" />
+                                    <Slider
+                                        VerticalAlignment="Center"
+                                        AutomationProperties.Name="Speed"
+                                        IsSnapToTickEnabled="True"
+                                        LargeChange="1"
+                                        Maximum="10"
+                                        Minimum="1"
+                                        SmallChange="1"
+                                        Style="{StaticResource FlatSlider}"
+                                        TickFrequency="1"
+                                        Value="{Binding Speed}" />
                                 </DockPanel>
                             </StackPanel>
-                        </ui:Card>
-                    </StackPanel>
-                </ScrollViewer>
+                            <local:KeyboardPictureView
+                                Margin="0,12,0,0"
+                                IsHitTestVisible="False"
+                                Keys="{Binding PreviewKeys}"
+                                Visibility="{Binding ShowsThemes, Converter={StaticResource BoolToVisibility}}" />
+                            <DockPanel Margin="0,12,0,0" Visibility="{Binding ShowsThemes, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel
+                                    MinHeight="32"
+                                    VerticalAlignment="Center"
+                                    DockPanel.Dock="Right"
+                                    Orientation="Horizontal">
+                                    <StackPanel
+                                        VerticalAlignment="Center"
+                                        Orientation="Horizontal"
+                                        Visibility="{Binding IsSelectedThemeShown, Converter={StaticResource BoolToVisibility}}">
+                                        <ui:SymbolIcon
+                                            FontSize="18"
+                                            Foreground="{DynamicResource SystemFillColorSuccessBrush}"
+                                            Symbol="CheckmarkCircle20" />
+                                        <TextBlock
+                                            Margin="6,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Style="{StaticResource Secondary}"
+                                            Text="On the keyboard" />
+                                    </StackPanel>
+                                    <ui:Button
+                                        Margin="12,0,0,0"
+                                        Click="EditTheme_Click"
+                                        Content="{Binding EditThemeLabel}" />
+                                    <ui:Button
+                                        Margin="8,0,0,0"
+                                        Appearance="Primary"
+                                        Command="{Binding ApplyThemeCommand}"
+                                        Content="Apply"
+                                        Visibility="{Binding CanApplyTheme, Converter={StaticResource BoolToVisibility}}" />
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock
+                                        Style="{StaticResource SectionTitle}"
+                                        Text="{Binding SelectedTile.Theme.Name}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        Style="{StaticResource Secondary}"
+                                        Text="{Binding SelectedTile.Description}"
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="NoWrap"
+                                        ToolTip="{Binding SelectedTile.Description}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </ui:Card>
+
+                    <ListBox
+                        Grid.Row="1"
+                        Margin="0,4,-14,0"
+                        Padding="0"
+                        AutomationProperties.Name="Themes"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        IsVisibleChanged="ThemeList_IsVisibleChanged"
+                        ItemContainerStyle="{StaticResource ThemeTileContainer}"
+                        ItemsSource="{Binding GroupedTiles}"
+                        ScrollViewer.CanContentScroll="False"
+                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                        SelectedItem="{Binding SelectedTile}"
+                        Visibility="{Binding ShowsThemes, Converter={StaticResource BoolToVisibility}}">
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <TextBlock
+                                            Margin="0,8,0,6"
+                                            Style="{StaticResource SectionTitle}"
+                                            Text="{Binding Name}" />
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid
+                                    Margin="-4,0,10,0"
+                                    VerticalAlignment="Top"
+                                    Columns="3" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                    </ListBox>
+                </Grid>
             </TabItem>
 
             <TabItem AutomationProperties.Name="Display">
@@ -625,6 +816,11 @@
                             HorizontalAlignment="Center"
                             Style="{StaticResource Secondary}"
                             Text="{Binding DeviceSummary}" />
+                        <TextBlock
+                            HorizontalAlignment="Center"
+                            Style="{StaticResource Secondary}"
+                            Text="{Binding Keyboard.Firmware, StringFormat=Keyboard firmware {0}}"
+                            Visibility="{Binding Keyboard.IsAvailable, Converter={StaticResource BoolToVisibility}}" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
