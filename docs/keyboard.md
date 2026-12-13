@@ -40,5 +40,6 @@ The keys do not show the values they are sent. The green LEDs are much weaker th
 - **Between anchors** the conversion follows a curve in linear light; a straight line between the values was visibly off for red-orange and crimson.
 - **Paler colours** are a mix with white in linear light, with the hue first scaled to its level in the white.
 - **Gamma:** screen values are converted to light with an exponent of 2.0, which fits the matches better than 2.2.
+- **Dark colours** are sent as the full colour times its HSV value to the power of 2.8, so 60 % on screen becomes 24 % of the light and 35 % becomes 5 %. The exponent was matched by eye at keyboard brightness 10 of 50. Four rows with exponents 2.0, 2.4, 2.8 and 3.2 showed white, red and blue at full, 60 and 35 %. The 2.8 row was chosen for all three colours.
 - The reverse direction (keyboard value to screen colour, for showing a scheme read from the keyboard) searches for the screen colour that converts to the value.
-- Not checked: dark colours and brightness levels other than 10 of 50. Matching depends on the screen and on Night light being off.
+- Not checked: brightness levels other than 10 of 50. Matching depends on the screen and on Night light being off.

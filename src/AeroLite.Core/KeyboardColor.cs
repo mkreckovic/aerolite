@@ -24,11 +24,14 @@ public readonly record struct Rgb(byte R, byte G, byte B)
 /// The keyboard's green LEDs are much weaker than its red and blue ones, so the two differ a lot.
 /// Red, green and blue are single LEDs. The other anchors and white are values matched by
 /// eye against the same colours on the laptop screen, at keyboard brightness 10 of 50. Hues between
-/// the anchors and paler colours are mixed in light, so the result is an approximation.
+/// the anchors and paler colours are mixed in light, so the result is an approximation. How far a dark
+/// colour is dimmed was matched by eye too.
 /// </summary>
 public static class KeyboardColor
 {
     private static readonly Rgb WhiteOnKeyboard = new(70, 238, 90);
+
+    private const double DimmingExponent = 2.8;
 
     private static readonly (double Hue, Rgb OnKeyboard)[] HueAnchors =
     [
@@ -113,20 +116,20 @@ public static class KeyboardColor
                 double saturation = step / 20.0;
                 (double R, double G, double B) full = ToKeyboard(hue, saturation, 1);
 
-                // Brightness that brings this hue and saturation closest to the given values.
-                double value = Math.Clamp(
+                // Share of full light that brings this hue and saturation closest to the given values.
+                double light = Math.Clamp(
                     (double)(full.R * onKeyboard.R + full.G * onKeyboard.G + full.B * onKeyboard.B)
                     / Math.Max(1, full.R * full.R + full.G * full.G + full.B * full.B),
                     0,
                     1);
                 double distance =
-                    Square(full.R * value - onKeyboard.R)
-                    + Square(full.G * value - onKeyboard.G)
-                    + Square(full.B * value - onKeyboard.B);
+                    Square(full.R * light - onKeyboard.R)
+                    + Square(full.G * light - onKeyboard.G)
+                    + Square(full.B * light - onKeyboard.B);
                 if (distance < bestDistance)
                 {
                     bestDistance = distance;
-                    best = (hue, saturation, value);
+                    best = (hue, saturation, Math.Pow(light, 1 / DimmingExponent));
                 }
             }
         }
@@ -147,7 +150,7 @@ public static class KeyboardColor
         double r = Mix(Mix(low.R, high.R, t), WhiteOnKeyboard.R, white);
         double g = Mix(Mix(low.G, high.G, t), WhiteOnKeyboard.G, white);
         double b = Mix(Mix(low.B, high.B, t), WhiteOnKeyboard.B, white);
-        double scale = 255.0 / Math.Max(1, Math.Max(r, Math.Max(g, b))) * value;
+        double scale = 255.0 / Math.Max(1, Math.Max(r, Math.Max(g, b))) * Math.Pow(value, DimmingExponent);
 
         return (r * scale, g * scale, b * scale);
     }
