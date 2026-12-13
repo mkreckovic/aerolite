@@ -53,6 +53,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     // Full fan speed is kept only while the user asked for it in this session: it is not saved, and
     // after a restart or sleep the saved profile is written again.
     private bool _maxFansRequested;
+    private bool _gpuAsleep;
     private HeatLevel _cpuHeat;
     private HeatLevel _gpuHeat;
     private double _hottestTemperature;
@@ -182,6 +183,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string CpuTemperature { get => _cpuTemperature; private set => SetProperty(ref _cpuTemperature, value); }
 
     public string GpuTemperature { get => _gpuTemperature; private set => SetProperty(ref _gpuTemperature, value); }
+
+    /// <summary>What stands under the temperature. A sleeping graphics card has none.</summary>
+    public string GpuUnit => _gpuAsleep ? "Asleep" : "°C";
 
     public string Fan1Rpm { get => _fan1Rpm; private set => SetProperty(ref _fan1Rpm, value); }
 
@@ -526,7 +530,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
             CpuTemperature = cpu.ToString(CultureInfo.InvariantCulture);
             // The firmware reports 0 while the graphics card is powered down.
-            GpuTemperature = gpu > 0 ? gpu.ToString(CultureInfo.InvariantCulture) : NoValue;
+            _gpuAsleep = gpu == 0;
+            GpuTemperature = _gpuAsleep ? NoValue : gpu.ToString(CultureInfo.InvariantCulture);
+            OnPropertyChanged(nameof(GpuUnit));
             Fan1Rpm = fan1.ToString(CultureInfo.InvariantCulture);
             Fan2Rpm = fan2.ToString(CultureInfo.InvariantCulture);
             CpuHeat = HeatOf(cpu, CpuWarm, CpuHot);
@@ -571,7 +577,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ];
         BatteryHealth = string.Join(" · ", details.Where(detail => detail.Length > 0));
         TrayText =
-            $"AeroLite\nCPU {CpuTemperature} °C · GPU {GpuTemperature} °C\n" +
+            $"AeroLite\nCPU {CpuTemperature} °C · GPU {(_gpuAsleep ? "asleep" : $"{GpuTemperature} °C")}\n" +
             $"Fans {Fan1Rpm} / {Fan2Rpm} RPM\nBattery {BatterySummary}";
 
         if (powerSourceChanged)

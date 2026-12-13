@@ -202,7 +202,7 @@
                                         Style="{StaticResource TemperatureValue}"
                                         Tag="{Binding GpuHeat}"
                                         Text="{Binding GpuTemperature}" />
-                                    <TextBlock Style="{StaticResource Secondary}" Text="°C" />
+                                    <TextBlock Style="{StaticResource Secondary}" Text="{Binding GpuUnit}" />
                                 </StackPanel>
                             </Border>
                             <Border Margin="4,0" Style="{StaticResource SensorTile}">
