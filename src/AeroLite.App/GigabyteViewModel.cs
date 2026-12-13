@@ -104,6 +104,9 @@ public sealed class GigabyteViewModel : ObservableObject, IDisposable
         }
     }
 
+    public void SwitchOff(GigabyteComponent component) =>
+        Components.First(row => row.Component == component).IsAllowed = false;
+
     public void RefreshStatus()
     {
         foreach (GigabyteComponentViewModel row in Components)

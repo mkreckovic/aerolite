@@ -91,6 +91,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 ChargeStop = percent;
         });
         SetMaxFansCommand = new RelayCommand(_ => IsMaxFans = true);
+        SwitchOffControlCenterCommand = new RelayCommand(_ => Gigabyte.SwitchOff(GigabyteComponent.ControlCenter));
         SetFanProfileCommand = new RelayCommand(parameter =>
         {
             if (parameter is not FanProfile profile)
@@ -134,6 +135,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public ICommand SetChargeStopCommand { get; }
 
     public ICommand SetMaxFansCommand { get; }
+
+    public ICommand SwitchOffControlCenterCommand { get; }
 
     public DisplayViewModel Display { get; }
 
@@ -312,6 +315,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string StatusTitle => _blockedByControlCenter ? "Control Center is running" : "Attention";
 
+    public bool IsBlockedByControlCenter => _blockedByControlCenter;
+
     public string FanProfileHint => _maxFans ? "Max: both fans at full speed until you choose a profile" : _fanProfile switch
     {
         FanProfile.Quiet => "Quiet: fans stay slow, up to about 41 % at 75 °C",
@@ -446,8 +451,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             catch (ControlCenterRunningException)
             {
                 SetStatus(
-                    "AeroLite does not change the charge limit or the fan profile while it runs. " +
-                    "Switch Control Center off on the Settings tab.",
+                    "AeroLite does not change the charge limit or the fan profile while it runs.",
                     controlCenter: true);
             }
             catch (Exception ex)
@@ -713,6 +717,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _blockedByControlCenter = controlCenter && message is not null;
         StatusMessage = message;
         OnPropertyChanged(nameof(StatusTitle));
+        OnPropertyChanged(nameof(IsBlockedByControlCenter));
     }
 
     /// <summary>
