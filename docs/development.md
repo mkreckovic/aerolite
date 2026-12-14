@@ -37,10 +37,18 @@ Synthetic mouse clicks are unreliable on a laptop with several monitors at diffe
 
 ## Releases
 
-1. Raise `<Version>` in `Directory.Build.props`. Windows shows it under Installed apps, and the app shows it at the bottom of the Settings tab.
-2. Run `installer\build.ps1` (needs Inno Setup 7). It publishes a self-contained build into `installer\publish` and writes `installer\output\AeroLite-Setup-<version>.exe`.
-3. Install it over the previous version and check that the settings are kept and the startup task is still there.
-4. Attach the setup program to a GitHub release. Build output is not committed.
+GitHub builds the releases, with the workflows in `.github/workflows`.
+
+1. Every push to `main` is built by `ci.yml`. The push also updates a pull request named `build: release <version>`. Release Please writes that pull request from the `feat` and `fix` commits since the last release. It raises `<Version>` in `Directory.Build.props` and adds the changes to `CHANGELOG.md`.
+2. Merge the pull request when it is time for a release. `release.yml` then tags the commit, builds the setup program and attaches it to a draft release.
+3. Download the setup program from the draft and install it over the previous version on the laptop. Check that the settings are kept and the startup task is still there. GitHub cannot test anything that needs the hardware.
+4. Publish the draft. Pull `main`, because the merge added a commit to it.
+
+`installer\build.ps1` builds the same setup program on the laptop and needs Inno Setup 7. The script publishes a self-contained build into `installer\publish` and writes `installer\output\AeroLite-Setup-<version>.exe`. Build output is not committed.
+
+Windows shows the version under Installed apps, and the app shows it at the bottom of the Settings tab.
+
+Dependabot opens a pull request each week when a package or a GitHub action has a new version. The build in that pull request shows only that the code compiles. A new version of WPF-UI is also checked by eye, because the app relies on details of its templates.
 
 When a library or font is added, put its licence text in `installer\licenses`; the setup program installs that folder next to the app.
 
