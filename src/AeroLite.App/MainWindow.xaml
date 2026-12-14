@@ -339,7 +339,7 @@
                                         VerticalAlignment="Center"
                                         DockPanel.Dock="Right"
                                         FontWeight="SemiBold"
-                                        Text="{Binding ChargeStop, StringFormat={}{0} %}"
+                                        Text="{Binding ChargeStop, StringFormat={}{0}%}"
                                         TextAlignment="Right" />
                                     <StackPanel
                                         Margin="12,0,0,0"

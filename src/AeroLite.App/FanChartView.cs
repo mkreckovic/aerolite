@@ -78,7 +78,7 @@ public sealed class FanChartView : FrameworkElement
         foreach (int percent in PercentLines)
         {
             drawing.DrawLine(gridPen, new Point(plot.Left, Y(percent)), new Point(plot.Right, Y(percent)));
-            FormattedText label = Text($"{percent} %", TextBrush, LabelFace);
+            FormattedText label = Text($"{percent}%", TextBrush, LabelFace);
             drawing.DrawText(label, new Point(plot.Left - 6 - label.Width, Y(percent) - label.Height / 2));
         }
 

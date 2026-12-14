@@ -156,7 +156,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string FanChartSummary =>
         _maxFans ? "The fans ignore the curves and run at full speed"
         : FanCurve.For(_fanProfile) is { } curve && _hottestTemperature > 0
-            ? $"{_hottestTemperature:0} °C now: the {curve.Name} curve gives about {curve.PercentAt(_hottestTemperature):0} % fan speed"
+            ? $"{_hottestTemperature:0} °C now: the {curve.Name} curve gives about {curve.PercentAt(_hottestTemperature):0}% fan speed"
             : string.Empty;
 
     /// <summary>Both fans at full speed. Choosing a profile ends it.</summary>
@@ -236,9 +236,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (!_chargeLimitEnabled)
                 return "No charge limit";
             if (_onAcPower is true && _chargePercent >= _chargeStop && _batteryRate.Milliwatts <= 0)
-                return $"{(_chargePercent > _chargeStop ? "Above" : "At")} the {_chargeStop} % limit, not charging";
+                return $"{(_chargePercent > _chargeStop ? "Above" : "At")} the {_chargeStop}% limit, not charging";
 
-            return $"Charging stops at {_chargeStop} %";
+            return $"Charging stops at {_chargeStop}%";
         }
     }
 
@@ -319,9 +319,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string FanProfileHint => _maxFans ? "Max: both fans at full speed until you choose a profile" : _fanProfile switch
     {
-        FanProfile.Quiet => "Quiet: fans stay slow, up to about 41 % at 75 °C",
-        FanProfile.Normal => "Normal: up to about 56 % at 88 °C",
-        FanProfile.Gaming => "Gaming: fans speed up sooner, up to about 85 % at 89 °C",
+        FanProfile.Quiet => "Quiet: fans stay slow, up to about 41% at 75 °C",
+        FanProfile.Normal => "Normal: up to about 56% at 88 °C",
+        FanProfile.Gaming => "Gaming: fans speed up sooner, up to about 85% at 89 °C",
         _ => "Firmware-managed cooling curves",
     };
 
@@ -564,7 +564,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _chargePercent = battery.ChargePercent;
         OnPropertyChanged(nameof(ChargeLimitSummary));
 
-        string charge = battery.ChargePercent is { } percent ? $"{percent} %" : NoValue;
+        string charge = battery.ChargePercent is { } percent ? $"{percent}%" : NoValue;
         string source = battery.OnAcPower ? "Plugged in" : "On battery";
         string rate = _batteryRate.Milliwatts is { } milliwatts && milliwatts != 0
             ? string.Create(CultureInfo.InvariantCulture, $" · {milliwatts / 1000.0:+0.0;−0.0} W")
@@ -576,7 +576,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         string[] details =
         [
-            _batteryCapacity.HealthPercent is { } health ? $"Health {health} %" : string.Empty,
+            _batteryCapacity.HealthPercent is { } health ? $"Health {health}%" : string.Empty,
             _batteryCycles is { } cycles ? $"{cycles} cycles" : string.Empty,
         ];
         BatteryHealth = string.Join(" · ", details.Where(detail => detail.Length > 0));

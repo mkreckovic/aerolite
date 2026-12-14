@@ -89,7 +89,7 @@ public sealed class DisplayViewModel : ObservableObject, IDisposable
         }
     }
 
-    public string BrightnessText => $"{_brightness} %";
+    public string BrightnessText => $"{_brightness}%";
 
     public bool IsAvailable { get => _isAvailable; private set => SetProperty(ref _isAvailable, value); }
 

@@ -24,7 +24,7 @@ public sealed class BrightnessLevel(int value) : ObservableObject
 
     public int Value => value;
 
-    public string Name => value == 0 ? "Off" : $"{value * 100 / KeyboardRgb.MaxBrightness} %";
+    public string Name => value == 0 ? "Off" : $"{value * 100 / KeyboardRgb.MaxBrightness}%";
 
     public bool IsCurrent { get => _isCurrent; set => SetProperty(ref _isCurrent, value); }
 }
@@ -296,7 +296,7 @@ public sealed class KeyboardViewModel : ObservableObject, IDisposable
         }
     }
 
-    public string BrightnessText => $"{_brightness * 100 / KeyboardRgb.MaxBrightness} %";
+    public string BrightnessText => $"{_brightness * 100 / KeyboardRgb.MaxBrightness}%";
 
     /// <summary>
     /// Speed of the moving effects, 1 (slowest) to 10. The keyboard counts the other way:
