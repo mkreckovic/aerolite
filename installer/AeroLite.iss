@@ -7,9 +7,10 @@
 #define AppName "AeroLite"
 #define AppExe "AeroLite.exe"
 #define StartupTaskName "AeroLite"
+#define AppGuid "BDB2DACB-4975-4F0E-B069-4B37382F9A8D"
 
 [Setup]
-AppId={{BDB2DACB-4975-4F0E-B069-4B37382F9A8D}
+AppId={{{#AppGuid}}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
@@ -35,8 +36,8 @@ Compression=lzma2/max
 SolidCompression=yes
 
 [Tasks]
-; "checkedonce" leaves the user's later choice alone when a newer version is installed over this one.
-Name: "startup"; Description: "Start {#AppName} when I sign in to Windows"; Flags: checkedonce
+; Asked only the first time. After that the choice is on the app's Settings tab, and an update leaves it alone.
+Name: "startup"; Description: "Start {#AppName} when I sign in to Windows"; Check: IsFirstInstall
 
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\*"
@@ -68,6 +69,15 @@ const
   SupportedModel = 'AERO 15 XD';
   SupportedSku = 'P75XD';
   FirmwareClassName = 'GB_WMIACPI_Get';
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{{#AppGuid}}_is1';
+
+var
+  FirstInstall: Boolean;
+
+function IsFirstInstall(): Boolean;
+begin
+  Result := FirstInstall;
+end;
 
 function ReadComputer(var Manufacturer, Model, Sku: String): Boolean;
 var
@@ -112,6 +122,8 @@ var
   Manufacturer, Model, Sku: String;
 begin
   Result := True;
+  // Read once at the start, because Setup writes this key itself before it is done.
+  FirstInstall := not RegKeyExists(HKLM, UninstallKey);
   if not ReadComputer(Manufacturer, Model, Sku) then
     exit;
 
