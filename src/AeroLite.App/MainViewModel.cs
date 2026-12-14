@@ -154,7 +154,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     public string FanChartSummary =>
-        _maxFans ? "The fans ignore the curves and run at full speed"
+        _maxFans ? "Both fans at full speed until you choose a profile"
         : FanCurve.For(_fanProfile) is { } curve && _hottestTemperature > 0
             ? $"{_hottestTemperature:0} °C now: the {curve.Name} curve gives about {curve.PercentAt(_hottestTemperature):0}% fan speed"
             : string.Empty;
@@ -316,14 +316,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string StatusTitle => _blockedByControlCenter ? "Control Center is running" : "Attention";
 
     public bool IsBlockedByControlCenter => _blockedByControlCenter;
-
-    public string FanProfileHint => _maxFans ? "Max: both fans at full speed until you choose a profile" : _fanProfile switch
-    {
-        FanProfile.Quiet => "Quiet: fans stay slow, up to about 41% at 75 °C",
-        FanProfile.Normal => "Normal: up to about 56% at 88 °C",
-        FanProfile.Gaming => "Gaming: fans speed up sooner, up to about 85% at 89 °C",
-        _ => "Firmware-managed cooling curves",
-    };
 
     public bool IsStatusOpen
     {
@@ -494,7 +486,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 OnPropertyChanged(nameof(IsNormal));
                 OnPropertyChanged(nameof(IsQuiet));
                 OnPropertyChanged(nameof(IsGaming));
-                OnPropertyChanged(nameof(FanProfileHint));
                 OnPropertyChanged(nameof(SelectedFanProfile));
                 OnPropertyChanged(nameof(FanChartSummary));
                 _batteryCycles = cycles;

@@ -237,10 +237,10 @@
                             <StackPanel>
                                 <DockPanel>
                                     <ui:SymbolIcon Style="{StaticResource SectionIcon}" Symbol="WeatherSnowflake24" />
-                                    <StackPanel>
-                                        <TextBlock Style="{StaticResource SectionTitle}" Text="Fan profile" />
-                                        <TextBlock Style="{StaticResource Secondary}" Text="{Binding FanProfileHint}" />
-                                    </StackPanel>
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource SectionTitle}"
+                                        Text="Fan profile" />
                                 </DockPanel>
                                 <UniformGrid Margin="0,12,0,0" Columns="4">
                                     <RadioButton
@@ -274,7 +274,7 @@
                                         ToolTip="Both fans at full speed until you choose a profile. Also on Fn+Esc." />
                                 </UniformGrid>
                                 <local:FanChartView
-                                    Height="124"
+                                    Height="200"
                                     Margin="0,12,0,0"
                                     AccentBrush="{DynamicResource SliderThumbBackground}"
                                     GridBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
