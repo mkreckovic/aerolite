@@ -48,7 +48,11 @@ public partial class ThemeEditorWindow : FluentWindow
         ColourPopup.IsOpen = false;
         base.OnClosing(e);
         if (_closeConfirmed || !HasUnsavedChanges || Owner is MainWindow { ExitRequested: true })
+        {
+            // Right after the question about unsaved changes, Windows would bring another program to the front.
+            Owner?.Activate();
             return;
+        }
 
         // This close is cancelled and repeated once the question is answered. The question is posted,
         // because Close throws when it is called while this close is still being handled.
