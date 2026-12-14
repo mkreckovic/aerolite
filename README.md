@@ -67,7 +67,7 @@ dotnet build AeroLite.slnx -c Release
 installer\build.ps1          # writes installer\output\AeroLite-Setup-<version>.exe
 ```
 
-The app and the CLI need administrator rights to talk to the firmware. See [docs/development.md](docs/development.md).
+The app and the CLI need administrator rights to talk to the firmware. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Folder | Contents |
 | --- | --- |
@@ -75,14 +75,14 @@ The app and the CLI need administrator rights to talk to the firmware. See [docs
 | `src/AeroLite.App` | The WPF tray app (`AeroLite.exe`). |
 | `src/AeroLite.Cli` | Diagnostic command line (`aerolite.exe`): readings, timing tests, and the firmware and keyboard settings. |
 | `installer` | Inno Setup script, build script and the licence texts installed with the app. |
-| `docs` | Architecture, hardware findings, keyboard protocol, development notes. |
+| `docs` | Architecture, hardware findings and the keyboard protocol. |
 
 ## Documentation
 
 - [Architecture](docs/architecture.md): structure, safety rules in code, runtime behaviour.
 - [Hardware](docs/hardware.md): the firmware interface, what each setting does, Fn key codes, how Control Center behaves.
 - [Keyboard](docs/keyboard.md): the lighting controller's protocol and the colour conversion.
-- [Development](docs/development.md): building, testing on the laptop, releases, the icon.
+- [Contributing](CONTRIBUTING.md): setup, the command line, checking a change, releases.
 - [Commit messages](.github/commit-instructions.md): types, scopes and rules.
 - [Changelog](CHANGELOG.md): what each release added and fixed.
 - [Security](SECURITY.md): reporting a vulnerability, and what the app does with administrator rights.

@@ -11,7 +11,7 @@ person or by an agent. In this file, the owner is the person whose laptop the wo
 | [docs/architecture.md](docs/architecture.md)                     | How the app works as a whole: the projects, the safety rules in code, runtime, privileges.    |
 | [docs/hardware.md](docs/hardware.md)                             | The firmware interface, every read and write with its sequence, Fn key codes, Control Center. |
 | [docs/keyboard.md](docs/keyboard.md)                             | The keyboard lighting protocol, the image slots and the colour conversion.                    |
-| [docs/development.md](docs/development.md)                       | Building, the CLI, checking the UI, releases and the icon.                                    |
+| [CONTRIBUTING.md](CONTRIBUTING.md)                               | Setup, the CLI, checking the UI, the icon and releases.                                       |
 | [.github/commit-instructions.md](.github/commit-instructions.md) | How a commit message is written.                                                              |
 
 ## Where things are
