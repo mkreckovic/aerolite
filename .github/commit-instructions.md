@@ -41,6 +41,7 @@ The scope names the area that changed. Most features span `src/AeroLite.Core` an
 | `installer` | `installer/`: the Inno Setup script, its build script and the licence texts                    |
 | `build`     | Project files, the solution, `Directory.Build.props`, `nuget.config` and `tools/`              |
 | `repo`      | Root-level and cross-cutting files: `.gitignore`, `.github/`, `.vscode/`, `LICENSE`            |
+| `deps`      | New versions of packages and GitHub actions. Dependabot writes these commits                   |
 
 > A change to the README or `docs/` only is `docs` with no scope, or with the scope of the area the
 > text describes. For a change that spans several areas, use the area that holds the reason for the
@@ -58,7 +59,9 @@ The scope names the area that changed. Most features span `src/AeroLite.Core` an
   the laptop and what the readback showed
 - A changed `AppIcon.xaml` goes into the same commit as the `aerolite.ico` and
   `docs/images/icon.png` that `tools/make-icon.ps1` renders from it
-- A release raises `<Version>` in `Directory.Build.props` in a commit of its own
+- `feat` and `fix` commits become the changelog of the next release, so their first line has to make
+  sense to a person who uses the app
+- Release Please raises `<Version>` in `Directory.Build.props` and commits it as `build: release 0.2.0`
 - Do not use redundant type and scope pairs such as `build(build)`
 - Build output, the setup program and `backup/` are not committed
 

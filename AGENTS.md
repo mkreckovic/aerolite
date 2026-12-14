@@ -25,6 +25,8 @@ person or by an agent. In this file, the owner is the person whose laptop the wo
   `TouchpadWatcher` handle the Fn keys. `Assets/AppIcon.xaml` is the icon.
 - `src/AeroLite.Cli/` is `aerolite.exe`, the diagnostic command line. A new firmware or keyboard
   write is tried through it first.
+- `.github/workflows/` builds every push and the releases. Release Please raises the version and
+  writes `CHANGELOG.md`, so neither is edited by hand.
 - `installer/` holds the Inno Setup script, its build script and the licence texts that are
   installed with the app. `tools/make-icon.ps1` renders the icon.
 - `backup/` exists only on the owner's laptop and is git-ignored. It holds Gigabyte's
@@ -71,7 +73,7 @@ wear out the keyboard's memory. These rules have no exceptions.
   same change.
 - Commit messages follow [.github/commit-instructions.md](.github/commit-instructions.md). A commit
   and a push happen only when the owner asks for them. Commits go directly to `main`, without a
-  branch.
+  branch. Only Release Please and Dependabot open pull requests.
 - The better design wins over the smaller change. When a workaround is chosen to limit churn, name
   the better design and its cost in the same reply or commit message.
 - Of two designs that are both correct, the simpler one is the better one. A guard, a helper or a
