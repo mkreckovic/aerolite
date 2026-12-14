@@ -18,7 +18,7 @@ AeroLite does the parts of Control Center that matter day to day: fans, battery,
 
 - **Sensors:** CPU and GPU temperature, both fan speeds, battery level and cycle count.
 - **Fan profiles:** Quiet, Normal and Gaming, the firmware's own profiles, shown on a chart of their curves. **Max** runs both fans at full speed until another profile is chosen; Fn+Esc switches it on and off.
-- **Battery charge limit:** 60 to 100 %. The firmware forgets the limit during sleep, so AeroLite writes it again.
+- **Battery charge limit:** 60 to 100%. The firmware forgets the limit during sleep, so AeroLite writes it again.
 - **GPU Dynamic Boost:** on or off. Off fixes the graphics card's power limit.
 - **Windows power plan,** optionally remembered separately for battery and charger.
 - **Keyboard lighting:** effects, brightness and speed, a gallery of 14 built-in colour themes (code editors, games, moods), and a per-key editor for your own. Colours are converted so that the keys look like the colour picked on screen.
@@ -38,7 +38,7 @@ AeroLite does the parts of Control Center that matter day to day: fans, battery,
 
 ## Install
 
-1. Download `AeroLite-Setup-<version>.exe` from the releases and run it. The setup program is not signed, so Windows may show "Windows protected your PC": choose "More info", then "Run anyway".
+1. Download `AeroLite-Setup-<version>.exe` from the [latest release](https://github.com/mkreckovic/aerolite/releases/latest) and run it. The setup program is not signed, so Windows may show "Windows protected your PC": choose "More info", then "Run anyway".
 2. Leave "Start AeroLite when I sign in to Windows" ticked. The charge limit and the Fn keys work only while AeroLite runs.
 3. On the **Settings** tab, switch **Control Center** off. While Control Center runs, AeroLite does not change fans or charging, because the two would overwrite each other. Control Center also resets the charge limit and the colour profile each time it starts.
 
@@ -84,6 +84,8 @@ The app and the CLI need administrator rights to talk to the firmware. See [docs
 - [Keyboard](docs/keyboard.md): the lighting controller's protocol and the colour conversion.
 - [Development](docs/development.md): building, testing on the laptop, releases, the icon.
 - [Commit messages](.github/commit-instructions.md): types, scopes and rules.
+- [Changelog](CHANGELOG.md): what each release added and fixed.
+- [Security](SECURITY.md): reporting a vulnerability, and what the app does with administrator rights.
 
 ## Credits
 
