@@ -818,8 +818,17 @@
                                 <TextBlock
                                     Margin="0,12,0,0"
                                     Foreground="{DynamicResource SystemFillColorCautionBrush}"
-                                    Style="{StaticResource Secondary}"
-                                    Text="{Binding Problem}" />
+                                    Text="{Binding Problem}">
+                                    <TextBlock.Style>
+                                        <Style BasedOn="{StaticResource Secondary}" TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Problem}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                             </StackPanel>
                         </ui:Card>
 

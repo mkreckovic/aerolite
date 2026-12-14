@@ -78,7 +78,7 @@ public sealed class GigabyteViewModel : ObservableObject, IDisposable
             Create(GigabyteComponent.KeyboardLighting, "Fusion keyboard lighting",
                 "Off: AeroLite owns the keyboard lighting"),
             Create(GigabyteComponent.Hotkeys, "Fusion hotkeys and on-screen display",
-                "Keep on until the Fn keys are known to work without it"),
+                "Off: AeroLite handles the Fn keys"),
         ];
     }
 
