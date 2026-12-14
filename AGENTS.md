@@ -72,8 +72,9 @@ wear out the keyboard's memory. These rules have no exceptions.
 - A change in behaviour that the README or a page of the docs describes updates that text in the
   same change.
 - Commit messages follow [.github/commit-instructions.md](.github/commit-instructions.md). A commit
-  and a push happen only when the owner asks for them. Commits go directly to `main`, without a
-  branch. Only Release Please and Dependabot open pull requests.
+  and a push happen only when the owner asks for them.
+- A contribution comes as a pull request. The title of the pull request becomes the commit message,
+  so the title follows the same guide.
 - The better design wins over the smaller change. When a workaround is chosen to limit churn, name
   the better design and its cost in the same reply or commit message.
 - Of two designs that are both correct, the simpler one is the better one. A guard, a helper or a
