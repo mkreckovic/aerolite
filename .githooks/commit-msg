@@ -1,0 +1,12 @@
+#!/bin/sh
+# Rejects a first line that Release Please cannot read, before it reaches `main`. CI checks it again,
+# because `--no-verify` skips this hook. Enabled with `git config core.hooksPath .githooks`.
+
+subject="$(sed -n '1p' "$1")"
+
+# Git writes these itself, and they do not describe a change.
+case "$subject" in
+  "Merge "* | "fixup! "* | "squash! "*) exit 0 ;;
+esac
+
+exec node "$(dirname "$0")/../tools/check-commit-subject.mjs" "$subject"

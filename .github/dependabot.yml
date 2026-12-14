@@ -9,7 +9,7 @@ updates:
       actions:
         patterns: ["*"]
     commit-message:
-      prefix: "build(deps)"
+      prefix: "ci(deps)"
 
   - package-ecosystem: nuget
     directories: ["/src/*"]
@@ -23,4 +23,4 @@ updates:
       - dependency-name: System.Management
         update-types: ["version-update:semver-major"]
     commit-message:
-      prefix: "build(deps)"
+      prefix: "chore(deps)"

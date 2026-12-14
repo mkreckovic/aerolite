@@ -1,0 +1,6 @@
+# The hook is a shell script and fails with CRLF, which Git on Windows would write.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.ttf binary

@@ -23,6 +23,33 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # The titles of pull requests are checked by pr-title.yml.
+  commits:
+    name: Commit Convention
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          fetch-depth: 0
+
+      # Every commit added since the previous push, or only the last one when there is no previous push.
+      - name: Check the first lines of the new commits
+        env:
+          BASE: ${{ github.event.before }}
+        run: |
+          if git cat-file -e "${BASE}^{commit}" 2>/dev/null &&
+             base="$(git merge-base "$BASE" HEAD)"; then
+            selection=(--no-merges "${base}..HEAD")
+          else
+            echo "No previous push for this event, so only the last commit is checked."
+            selection=(--no-merges -1 HEAD)
+          fi
+
+          git log --format=%s "${selection[@]}" | node tools/check-commit-subject.mjs
+
   # This checks only that the code compiles and the setup program is built. The app runs on one
   # laptop model, so everything else is tested there.
   build:

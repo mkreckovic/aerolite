@@ -12,15 +12,21 @@ Use the Conventional Commits v1.0.0 style.
 
 ## Types
 
-| Type       | Purpose                                     |
-| ---------- | ------------------------------------------- |
-| `feat`     | New feature or functionality                |
-| `fix`      | Bug fix                                     |
-| `refactor` | Code restructuring with no behaviour change |
-| `perf`     | Performance or memory improvement           |
-| `docs`     | Documentation only                          |
-| `build`    | Project files, packages and build scripts   |
-| `chore`    | Configuration, cleanup and maintenance      |
+The type decides the next version and the section of the changelog. Use no type outside this table.
+
+| Type       | Purpose                                     | Version | Changelog section |
+| ---------- | ------------------------------------------- | ------- | ----------------- |
+| `feat`     | New feature or functionality                | minor   | Added             |
+| `fix`      | Bug fix                                     | patch   | Fixed             |
+| `perf`     | Performance or memory improvement           | patch   | Performance       |
+| `revert`   | Undoing a change that was already released  | patch   | Reverted          |
+| `refactor` | Code restructuring with no behaviour change | —       | —                 |
+| `test`     | Tests only                                  | —       | —                 |
+| `docs`     | Documentation only                          | —       | —                 |
+| `style`    | Formatting of the code only                 | —       | —                 |
+| `build`    | Project files, packages and build scripts   | —       | —                 |
+| `ci`       | GitHub Actions workflows                    | —       | —                 |
+| `chore`    | Configuration, cleanup and maintenance      | —       | —                 |
 
 ## Scopes
 
@@ -59,9 +65,10 @@ The scope names the area that changed. Most features span `src/AeroLite.Core` an
   the laptop and what the readback showed
 - A changed `AppIcon.xaml` goes into the same commit as the `aerolite.ico` and
   `docs/images/icon.png` that `tools/make-icon.ps1` renders from it
-- `feat` and `fix` commits become the changelog of the next release, so their first line has to make
-  sense to a person who uses the app
-- Release Please raises `<Version>` in `Directory.Build.props` and commits it as `build: release 0.2.0`
+- The first line of a `feat`, `fix`, `perf` or `revert` becomes a line of the changelog, so it has to
+  make sense to a person who uses the app
+- A change that is visible in the app is `feat` or `fix`, never `style`
+- Release Please raises `<Version>` in `Directory.Build.props` and commits it as `chore: release 0.2.0`
 - Do not use redundant type and scope pairs such as `build(build)`
 - Build output, the setup program and `backup/` are not committed
 
@@ -75,6 +82,7 @@ refactor(firmware): keep the setter sequences in one place
 feat(keyboard): pick up a key's colour with Alt+click
 build(installer): build the setup program with Inno Setup 7
 docs: show the screenshots side by side in the readme
+ci: check the titles of pull requests
 chore(repo): let the editor write commit messages from the guide
-build: release 0.2.0
+chore: release 0.2.0
 ```
