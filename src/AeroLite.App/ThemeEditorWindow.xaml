@@ -358,9 +358,8 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Button
-                                        Height="26"
-                                        Margin="2,0"
-                                        HorizontalAlignment="Stretch"
+                                        Width="28"
+                                        Height="28"
                                         Background="{Binding Brush}"
                                         Command="{Binding DataContext.SetColorCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                         CommandParameter="{Binding}"
