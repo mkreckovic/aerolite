@@ -44,7 +44,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private string _fan1Rpm = NoValue;
     private string _fan2Rpm = NoValue;
     private string _batterySummary = NoValue;
-    private string _batteryHealth = string.Empty;
     private FanProfile? _fanProfile;
     private bool _blockedByControlCenter;
     private bool _dynamicBoostEnabled;
@@ -68,7 +67,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private bool? _onAcPower;
     private int? _chargePercent;
     private int? _batteryCycles;
-    private BatteryCapacity _batteryCapacity;
     private BatteryRate _batteryRate;
 
     public MainViewModel(DeviceIdentity identity, Action showWindow, Action exit)
@@ -85,11 +83,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         });
         ShowWindowCommand = new RelayCommand(_ => showWindow());
         ExitCommand = new RelayCommand(_ => exit());
-        SetChargeStopCommand = new RelayCommand(parameter =>
-        {
-            if (parameter is string text && int.TryParse(text, CultureInfo.InvariantCulture, out int percent))
-                ChargeStop = percent;
-        });
         SetMaxFansCommand = new RelayCommand(_ => IsMaxFans = true);
         SwitchOffControlCenterCommand = new RelayCommand(_ => Gigabyte.SwitchOff(GigabyteComponent.ControlCenter));
         SetFanProfileCommand = new RelayCommand(parameter =>
@@ -131,8 +124,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         CanStartWithWindows ? "Starts in the tray at sign-in" : "Available once AeroLite is installed with its setup program";
 
     public ICommand SetFanProfileCommand { get; }
-
-    public ICommand SetChargeStopCommand { get; }
 
     public ICommand SetMaxFansCommand { get; }
 
@@ -196,8 +187,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
     public string BatterySummary { get => _batterySummary; private set => SetProperty(ref _batterySummary, value); }
 
-    public string BatteryHealth { get => _batteryHealth; private set => SetProperty(ref _batteryHealth, value); }
-
     public bool IsNormal { get => _fanProfile == FanProfile.Normal; set => SelectFanProfile(FanProfile.Normal, value); }
 
     public bool IsQuiet { get => _fanProfile == FanProfile.Quiet; set => SelectFanProfile(FanProfile.Quiet, value); }
@@ -223,7 +212,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (!SetProperty(ref _chargeLimitEnabled, value))
                 return;
 
-            OnPropertyChanged(nameof(ChargeLimitSummary));
+            NotifyChargeLimit();
             if (!_loading)
                 ApplyChargeLimit();
         }
@@ -242,6 +231,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
     }
 
+    public string ChargeLimitDetails =>
+        _batteryCycles is { } cycles ? $"{ChargeLimitSummary} · {cycles} cycles" : ChargeLimitSummary;
+
     public int ChargeStop
     {
         get => _chargeStop;
@@ -250,7 +242,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (!SetProperty(ref _chargeStop, value))
                 return;
 
-            OnPropertyChanged(nameof(ChargeLimitSummary));
+            OnPropertyChanged(nameof(StopsAt60));
+            OnPropertyChanged(nameof(StopsAt80));
+            OnPropertyChanged(nameof(StopsAt100));
+            NotifyChargeLimit();
             if (_loading)
                 return;
 
@@ -258,6 +253,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             _chargeStopTimer.Start();
         }
     }
+
+    public bool StopsAt60 { get => _chargeStop == 60; set => SelectChargeStop(60, value); }
+
+    public bool StopsAt80 { get => _chargeStop == 80; set => SelectChargeStop(80, value); }
+
+    public bool StopsAt100 { get => _chargeStop == 100; set => SelectChargeStop(100, value); }
 
     public IReadOnlyList<PowerPlan> PowerPlans { get => _powerPlans; private set => SetProperty(ref _powerPlans, value); }
 
@@ -335,8 +336,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         Gigabyte.Start();
         _ = Keyboard.ConnectAsync();
         _ = Display.RefreshAsync();
-        _batteryCapacity = await Task.Run(WindowsPower.ReadBatteryCapacity);
-
         try
         {
             _wmi = await Task.Run(() => GigabyteWmi.Open(_identity));
@@ -413,6 +412,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
         _maxFansRequested = false;
         _ = WriteAsync(wmi => wmi.SetFanProfile(profile), RememberFanProfileAndPowerPlan);
+    }
+
+    private void SelectChargeStop(int percent, bool selected)
+    {
+        if (selected)
+            ChargeStop = percent;
+    }
+
+    private void NotifyChargeLimit()
+    {
+        OnPropertyChanged(nameof(ChargeLimitSummary));
+        OnPropertyChanged(nameof(ChargeLimitDetails));
     }
 
     private void ApplyChargeLimit()
@@ -553,7 +564,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         bool powerSourceChanged = _onAcPower is { } previous && previous != battery.OnAcPower;
         _onAcPower = battery.OnAcPower;
         _chargePercent = battery.ChargePercent;
-        OnPropertyChanged(nameof(ChargeLimitSummary));
+        NotifyChargeLimit();
 
         string charge = battery.ChargePercent is { } percent ? $"{percent}%" : NoValue;
         string source = battery.OnAcPower ? "Plugged in" : "On battery";
@@ -564,13 +575,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             ? $" · about {(int)left.TotalHours} h {left.Minutes:00} min left"
             : string.Empty;
         BatterySummary = $"{charge} · {source}{rate}{remaining}";
-
-        string[] details =
-        [
-            _batteryCapacity.HealthPercent is { } health ? $"Health {health}%" : string.Empty,
-            _batteryCycles is { } cycles ? $"{cycles} cycles" : string.Empty,
-        ];
-        BatteryHealth = string.Join(" · ", details.Where(detail => detail.Length > 0));
         TrayText =
             $"AeroLite\nCPU {CpuTemperature} °C · GPU {(_gpuAsleep ? "asleep" : $"{GpuTemperature} °C")}\n" +
             $"Fans {Fan1Rpm} / {Fan2Rpm} RPM\nBattery {BatterySummary}";
@@ -757,7 +761,6 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
             _maxFansRequested = false;
             _ = Keyboard.ReconnectAfterResumeAsync();
-            _batteryCapacity = await Task.Run(WindowsPower.ReadBatteryCapacity);
             await ReconcileAsync(ResumeSettleDelay);
         });
     }

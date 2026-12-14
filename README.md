@@ -15,7 +15,7 @@ AeroLite does the parts of Control Center that matter day to day: fans, battery,
 
 ## Features
 
-- **Sensors:** CPU and GPU temperature, both fan speeds, battery level, health and cycle count.
+- **Sensors:** CPU and GPU temperature, both fan speeds, battery level and cycle count.
 - **Fan profiles:** Quiet, Normal and Gaming, the firmware's own profiles, shown on a chart of their curves. **Max** runs both fans at full speed until another profile is chosen; Fn+Esc switches it on and off.
 - **Battery charge limit:** 60 to 100 %. The firmware forgets the limit during sleep, so AeroLite writes it again.
 - **GPU Dynamic Boost:** on or off. Off fixes the graphics card's power limit.

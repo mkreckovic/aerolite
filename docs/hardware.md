@@ -25,7 +25,7 @@ Findings on the GIGABYTE AERO 15 XD (P75XD), BIOS FE08, EC 3.6, i7-11800H with R
 | Battery health | `GetBatteryHealth` | Returns 1; meaning unknown. Not used. |
 | Not implemented | `GetNvPowerConfig`, `GetFanHealth` | "Invalid object". |
 
-Battery level, charger state, capacity and charge rate come from Windows. Windows reports the design and full-charge capacity as the same value (99013 mWh), so health always shows 100 %.
+Battery level, charger state, capacity and charge rate come from Windows. Windows reports the design and full-charge capacity as the same value (99013 mWh), so a health value would always be 100 %. The app shows none.
 
 ## Writes
 

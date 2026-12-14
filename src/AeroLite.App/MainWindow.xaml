@@ -330,7 +330,7 @@
                                     <StackPanel>
                                         <TextBlock Style="{StaticResource SectionTitle}" Text="Charge limit" />
                                         <TextBlock Style="{StaticResource Secondary}" Text="{Binding BatterySummary}" />
-                                        <TextBlock Style="{StaticResource Secondary}" Text="{Binding BatteryHealth}" />
+                                        <TextBlock Style="{StaticResource Secondary}" Text="{Binding ChargeLimitDetails}" />
                                     </StackPanel>
                                 </DockPanel>
                                 <DockPanel Margin="0,12,0,0" IsEnabled="{Binding ChargeLimitEnabled}">
@@ -346,23 +346,26 @@
                                         VerticalAlignment="Center"
                                         DockPanel.Dock="Right"
                                         Orientation="Horizontal">
-                                        <ui:Button
+                                        <RadioButton
                                             Padding="8,3"
-                                            Command="{Binding SetChargeStopCommand}"
-                                            CommandParameter="60"
-                                            Content="60" />
-                                        <ui:Button
+                                            Content="60"
+                                            GroupName="ChargeStop"
+                                            IsChecked="{Binding StopsAt60}"
+                                            Style="{DynamicResource {x:Type ToggleButton}}" />
+                                        <RadioButton
                                             Margin="4,0,0,0"
                                             Padding="8,3"
-                                            Command="{Binding SetChargeStopCommand}"
-                                            CommandParameter="80"
-                                            Content="80" />
-                                        <ui:Button
+                                            Content="80"
+                                            GroupName="ChargeStop"
+                                            IsChecked="{Binding StopsAt80}"
+                                            Style="{DynamicResource {x:Type ToggleButton}}" />
+                                        <RadioButton
                                             Margin="4,0,0,0"
                                             Padding="8,3"
-                                            Command="{Binding SetChargeStopCommand}"
-                                            CommandParameter="100"
-                                            Content="100" />
+                                            Content="100"
+                                            GroupName="ChargeStop"
+                                            IsChecked="{Binding StopsAt100}"
+                                            Style="{DynamicResource {x:Type ToggleButton}}" />
                                     </StackPanel>
                                     <Slider
                                         VerticalAlignment="Center"
@@ -388,7 +391,7 @@
                                     IsChecked="{Binding DynamicBoostEnabled}" />
                                 <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
                                     <TextBlock Style="{StaticResource SectionTitle}" Text="GPU Dynamic Boost" />
-                                    <TextBlock Style="{StaticResource Secondary}" Text="The graphics card gets the power the processor leaves free. Off: a fixed limit." />
+                                    <TextBlock Style="{StaticResource Secondary}" Text="Gives the graphics card the power the processor leaves free" />
                                 </StackPanel>
                             </DockPanel>
                         </ui:Card>
@@ -422,7 +425,7 @@
                                     <TextBlock
                                         Margin="0,0,12,0"
                                         Style="{StaticResource Secondary}"
-                                        Text="Restores the fan profile and power plan last used on battery and on the charger" />
+                                        Text="Separate fan profile and power plan for battery and charger" />
                                 </StackPanel>
                             </DockPanel>
                         </ui:Card>
