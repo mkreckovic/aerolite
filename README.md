@@ -29,7 +29,7 @@ AeroLite does the parts of Control Center that matter day to day: fans, battery,
 
 ## Supported hardware
 
-| | |
+| Requirement | Details |
 | --- | --- |
 | Laptop | GIGABYTE AERO 15 XD, SKU P75XD (sold as the AERO 15 OLED XD). Setup and app stop on any other model. |
 | BIOS | Changes to fans, charging and GPU boost were tested on **FE08** only. On any other version the app shows readings and refuses those changes. |
